@@ -148,6 +148,10 @@ details summary{font-weight:700;cursor:pointer;margin-top:16px}
 .staff .tabn{font:700 13px var(--lato);fill:var(--ink)}
 .staff .tbg{fill:var(--panel)}
 .ref small{font-weight:400}
+.ks-titlerow{display:flex;align-items:center}
+.ks-logo{color:#24435c;--fa-primary-color:#24435c;--fa-secondary-color:#24435c;--fa-secondary-opacity:.4;flex:none}
+.fa-on .ks-logo{margin-right:.3em}
+@media(max-width:600px){.ks-logo.fa-3x{font-size:2em}}
 .pick small{line-height:1.15}
 @media(max-width:520px){.pick .sw{display:block}}
 
@@ -187,7 +191,7 @@ details summary{font-weight:700;cursor:pointer;margin-top:16px}
 <body>
 <header class="ks-banner pt-4 pb-3">
   <div class="container-xl">
-    <h1>Guitar Trainer</h1>
+    <div class="ks-titlerow"><i class="fa-duotone fa-3x fa-solid fa-guitar-electric ks-logo" aria-hidden="true"></i><h1>Guitar Trainer</h1></div>
     <p class="mb-0 mt-1">Read the note, find the string and fret. Open position and up the neck, with optional TAB.</p>
   </div>
 </header>
