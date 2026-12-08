@@ -148,6 +148,34 @@ details summary{font-weight:700;cursor:pointer;margin-top:16px}
 .staff .tabn{font:700 13px var(--lato);fill:var(--ink)}
 .staff .tbg{fill:var(--panel)}
 .ref small{font-weight:400}
+.pick small{line-height:1.15}
+@media(max-width:520px){.pick .sw{display:block}}
+
+/* chords and CAGED */
+:root{--c0:light-dark(#d9962c,#fbb954);--c1:light-dark(#1f6fd1,#6aa8ff);--c2:light-dark(#15803d,#4ade80);--c3:light-dark(#35607f,#7fa9c9);--c4:light-dark(#9b4d96,#d28bcd)}
+.chpick{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin:6px 0 10px}
+.chpick .btn{padding:4px 0;font-size:18px}
+@media(max-width:600px){.chpick{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.chview{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:center}
+.cbox{width:190px;max-width:100%;height:auto;display:block}
+.cbox.cq{margin:4px auto 0;width:210px}
+.cbox .cs{stroke:var(--soft)}.cbox .cf{stroke:var(--soft);stroke-width:1.4}.cbox .cnut{stroke:var(--ink);stroke-width:5}
+.cbox .cd{fill:var(--wine)}.cbox .cd.rt{fill:var(--gold)}
+.cbox .cdl{font:700 12.5px var(--lato);fill:#fff}.cbox .cdl.rt{fill:#24435c}
+.cbox .co{fill:none;stroke:var(--ink);stroke-width:1.8}.cbox .co.rt{stroke:var(--goldd);stroke-width:2.6}
+.cbox .cx{font:700 16px var(--lato);fill:var(--soft)}
+.cbox .cbn{font:700 20px var(--lato);fill:var(--ink)}
+.cbox .cbl{font:700 12px var(--lato);fill:var(--soft)}.cbox .cbl.rt{fill:var(--goldd)}
+.cst{width:240px;max-width:100%;height:auto}
+.fret .barre{fill:var(--wine2)}
+.fret .lg{cursor:pointer;outline:none}.fret .lg:focus-visible rect{stroke:var(--sel);stroke-width:3}
+.fret .lgt{font:900 15px var(--lato);fill:#fff}
+.cgfive{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;min-width:600px}
+.cgfive figure{margin:0;display:flex;flex-direction:column;align-items:center}
+.cgfive figcaption{font-weight:700;margin-top:2px}
+.chip{display:inline-block;min-width:26px;padding:1px 7px;border-radius:7px;color:#fff;font-weight:900;text-align:center}
+.cgtext p,.cgl{max-width:80ch}.cgl{padding-left:1.2em;margin:6px 0 0}.cgl li{margin:4px 0;font-weight:300}.cgl li b{font-weight:700}.cgl li::marker{color:var(--goldd)}
+.pick.keys12 .btn{font-size:19px;min-height:48px}
 </style>
 </head>
 <body>
@@ -167,6 +195,8 @@ details summary{font-weight:700;cursor:pointer;margin-top:16px}
         <li class="nav-item"><a class="nav-link" href="#which-string"><i class="fa-duotone fa-light fa-grip-lines fa-fw ico" aria-hidden="true"></i>Which String?</a></li>
         <li class="nav-item"><a class="nav-link" href="#string-fret"><i class="fa-duotone fa-light fa-hand fa-fw ico" aria-hidden="true"></i>String &amp; Fret</a></li>
         <li class="nav-item"><a class="nav-link" href="#read-line"><i class="fa-duotone fa-light fa-book-open fa-fw ico" aria-hidden="true"></i>Read a Line</a></li>
+        <li class="nav-item"><a class="nav-link" href="#chords"><i class="fa-duotone fa-light fa-table-cells fa-fw ico" aria-hidden="true"></i>Chords</a></li>
+        <li class="nav-item"><a class="nav-link" href="#caged"><i class="fa-duotone fa-light fa-route fa-fw ico" aria-hidden="true"></i>CAGED</a></li>
       </ul>
     </div>
   </div>
@@ -212,6 +242,7 @@ details summary{font-weight:700;cursor:pointer;margin-top:16px}
     <div class="col-lg-6"><div class="card"><div class="card-body">
       <div class="toolbar"><h2 class="ks-title">Which string?</h2><div class="score" id="ws-score"></div></div>
       <svg class="staff" id="ws-staff" viewBox="0 0 400 170" aria-label="A note on a staff"></svg>
+      <p class="pick-label">Which string is this note on?</p>
       <div class="pick strs" id="ws-str"></div>
       <p class="keys" id="ws-keys"></p>
       <div class="fb" id="ws-fb" aria-live="polite"></div>
@@ -258,6 +289,7 @@ details summary{font-weight:700;cursor:pointer;margin-top:16px}
       <div class="toolbar"><h2 class="ks-title">Read a line</h2><div class="score" id="rl-score"></div></div>
       <p class="text-body-secondary mt-1 mb-0">Name the string for each note, left to right, like reading a real piece.</p>
       <svg class="staff" id="rl-staff" viewBox="0 0 520 170" aria-label="A line of notes"></svg>
+      <p class="pick-label">Which string is the highlighted note on?</p>
       <div class="pick strs" id="rl-str"></div>
       <p class="keys" id="rl-keys"></p>
       <div class="fb" id="rl-fb" aria-live="polite"></div>
@@ -269,6 +301,69 @@ details summary{font-weight:700;cursor:pointer;margin-top:16px}
       <p class="cap" id="rl-cap"></p>
       <h3 class="ks-h mt-4">Notes to practice</h3>
       <div class="notes" id="rl-tr"></div>
+    </div></div></div>
+  </div>
+</section>
+
+
+<section id="v-chords" class="view">
+  <div class="row g-4 align-items-start">
+    <div class="col-lg-7"><div class="card"><div class="card-body">
+      <div class="toolbar">
+        <h2 class="ks-title">Open chords</h2>
+        <div class="btn-group seg" role="group" aria-label="Label the dots with"><button type="button" class="btn btn-outline-primary" data-lab="fi">Fingers</button><button type="button" class="btn btn-outline-primary" data-lab="note">Notes</button><button type="button" class="btn btn-outline-primary" data-lab="tone">Chord tones</button></div>
+      </div>
+      <p class="text-body-secondary mb-2">The eight chords every guitarist learns first. Tap a chord to see it, hear it and read it on the staff.</p>
+      <div class="chpick" id="ch-pick" role="group" aria-label="Chord"></div>
+      <div class="chview">
+        <svg class="cbox" id="ch-box" viewBox="0 0 160 182" aria-label="Chord diagram"></svg>
+        <div><svg class="staff cst" id="ch-staff" viewBox="0 0 220 180" aria-label="The chord on the staff"></svg>
+          <p class="cap text-center mt-0" id="ch-notes"></p></div>
+      </div>
+      <div class="tip"><h3 id="ch-th"></h3><p class="mb-0" id="ch-tip"></p></div>
+      <div class="d-flex flex-wrap gap-2 mt-3"><button type="button" class="btn btn-outline-secondary" id="ch-strum"><i class="fa-duotone fa-light fa-play fa-fw ico" aria-hidden="true"></i>Strum it</button><button type="button" class="btn btn-outline-secondary" id="ch-arp"><i class="fa-duotone fa-light fa-arrow-up-wide-short fa-fw ico" aria-hidden="true"></i>One string at a time</button></div>
+    </div></div></div>
+    <div class="col-lg-5"><div class="card"><div class="card-body">
+      <div class="toolbar"><h2 class="ks-h mb-0">Name the chord</h2><div class="score" id="ch-score"></div></div>
+      <svg class="cbox cq" id="cq-box" viewBox="0 0 160 182" aria-label="A chord diagram to name"></svg>
+      <div class="pick chq" id="cq-pick"></div>
+      <div class="fb" id="cq-fb" aria-live="polite"></div>
+      <div class="d-flex flex-wrap gap-2 mt-3"><button type="button" class="btn btn-outline-secondary" id="cq-hear"><i class="fa-duotone fa-light fa-play fa-fw ico" aria-hidden="true"></i>Hear it</button><button type="button" class="btn btn-primary" id="cq-next"><i class="fa-duotone fa-light fa-arrow-right fa-fw ico" aria-hidden="true"></i>Next chord</button></div>
+      <h3 class="ks-h mt-4">Chords to practice</h3>
+      <div class="notes" id="cq-tr"></div>
+    </div></div></div>
+  </div>
+</section>
+
+<section id="v-caged" class="view">
+  <div class="card"><div class="card-body">
+    <div class="toolbar">
+      <h2 class="ks-title">The CAGED system</h2>
+      <div class="btn-group seg flex-wrap" role="group" aria-label="Walkthrough steps" id="cg-steps"></div>
+    </div>
+    <div class="cgrow">
+      <div class="cgtext"><h3 class="ks-h" id="cg-h"></h3><div id="cg-p"></div><div class="d-flex flex-wrap gap-2 mt-2" id="cg-ctl"></div></div>
+    </div>
+    <div class="scroll mt-2" id="cg-fig"></div>
+    <p class="cap" id="cg-cap"></p>
+    <div class="d-flex flex-wrap gap-2 mt-3"><button type="button" class="btn btn-outline-secondary" id="cg-prev"><i class="fa-duotone fa-light fa-arrow-left fa-fw ico" aria-hidden="true"></i>Back</button><button type="button" class="btn btn-primary" id="cg-next"><i class="fa-duotone fa-light fa-arrow-right fa-fw ico" aria-hidden="true"></i>Next step</button></div>
+  </div></div>
+  <div class="row g-4 align-items-start mt-0">
+    <div class="col-lg-8"><div class="card"><div class="card-body">
+      <div class="toolbar"><h2 class="ks-h mb-0">Name the shape</h2><div class="score" id="cs-score"></div></div>
+      <p class="text-body-secondary mb-1">Gold dots are roots. Which open shape has been moved here, and which chord does it play?</p>
+      <div class="scroll"><svg class="fret" id="cs-board" viewBox="0 0 740 250" aria-label="A chord shape on the fretboard"></svg></div>
+      <p class="pick-label">1. Which shape?</p>
+      <div class="pick" id="cs-shape"></div>
+      <p class="pick-label">2. Which chord?</p>
+      <div class="pick keys12" id="cs-key"></div>
+      <div class="fb" id="cs-fb" aria-live="polite"></div>
+      <div class="d-flex flex-wrap gap-2 mt-3"><button type="button" class="btn btn-outline-secondary" id="cs-hear"><i class="fa-duotone fa-light fa-play fa-fw ico" aria-hidden="true"></i>Hear it</button><button type="button" class="btn btn-primary" id="cs-next"><i class="fa-duotone fa-light fa-arrow-right fa-fw ico" aria-hidden="true"></i>Next shape</button></div>
+    </div></div></div>
+    <div class="col-lg-4"><div class="card"><div class="card-body">
+      <h2 class="ks-h">Where the roots are</h2>
+      <table class="table ref"><thead><tr><th>Shape</th><th>Root on string</th></tr></thead><tbody id="cs-ref"></tbody></table>
+      <div class="tip"><h3>The order never changes</h3><p class="mb-0">Going up the neck the shapes always follow C, A, G, E, D, then C again. Only the starting shape changes with the key.</p></div>
     </div></div></div>
   </div>
 </section>
@@ -292,7 +387,7 @@ details summary{font-weight:700;cursor:pointer;margin-top:16px}
 {
 /* ---------- instrument: strings (lowest first, written pitch as MIDI), clef, levels ---------- */
 const CFG={
- key:'gnr',clef:'treble',base:30,tr:-12,start:'top',
+ key:'gnr',clef:'treble',base:30,tr:-12,start:'top',extraViews:['chords','caged'],
  strings:[{n:'E',lab:'Low E',m:52},{n:'A',lab:'A',m:57},{n:'D',lab:'D',m:62},{n:'G',lab:'G',m:67},{n:'B',lab:'B',m:71},{n:'E',lab:'High E',m:76}],
  letterKeys:{A:1,D:2,G:3,B:4},keysTxt:'1 to 6 (1 = high E) or A, D, G, B',
  howTo:'Each string covers five frets before the next string takes over: fret 5 on one string is the next open string, except on the G string, where fret 4 is the open B.',
@@ -310,6 +405,7 @@ const CFG={
  ]};
 
 const $=id=>document.getElementById(id);
+const EXTRA_KEYS=[],EXTRA_REDRAW=[],EXTRA_RESET=[];
 const LET='CDEFGAB',PC=[0,2,4,5,7,9,11],SP=8; /* SP = half a staff space; staff index i = octave*7 + letter */
 const STR=CFG.strings,NS=STR.length,BASE=CFG.base; /* BASE = staff index of the clef's bottom line */
 const SN=k=>STR[k].lab+' string';
@@ -443,7 +539,7 @@ function pick(prev){const N=LV.N.length>1?LV.N.filter(n=>n.id!==prev):LV.N,w=N.m
   let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let k=0;k<N.length;k++){r-=w[k];if(r<=0)return N[k]}return N.at(-1)}
 
 /* answer buttons: strings shown lowest to highest, as numbered by players (6th ... 1st) */
-const strBtns=id=>{$(id).style.setProperty('--n',NS);$(id).innerHTML=STR.map((s,k)=>`<button type="button" class="btn btn-outline-secondary" data-s="${k}" aria-label="${SN(k)}">${s.n}<small>${ord(NS-k)}</small></button>`).join('')};
+const strBtns=id=>{$(id).style.setProperty('--n',NS);$(id).innerHTML=STR.map((s,k)=>`<button type="button" class="btn btn-outline-secondary" data-s="${k}" aria-label="${SN(k)}">${s.n}<small>${ord(NS-k)}<span class="sw"> string</span></small></button>`).join('')};
 const fretList=()=>{const a=[];for(let f=LV.lo;f<=LV.hi;f++)a.push(f);return a};
 const finBtns=()=>{const F=fretList();$('sf-fin').style.setProperty('--n',Math.max(4,F.length));$('sf-fin').innerHTML=F.map(f=>`<button type="button" class="btn btn-outline-secondary" data-f="${f}">${f}<small>${f?'fret':'open'}</small></button>`).join('')};
 const clearBtns=(id,dis)=>$(id).querySelectorAll('.btn').forEach(b=>{b.classList.remove('ok','bad');b.disabled=!!dis});
@@ -523,7 +619,7 @@ function applyLevel(){$('lvl').value=S.lv;$('lvl-desc').textContent=LV.d;documen
 $('lvl').onchange=e=>{stopTimers();setLevel(e.target.value);applyLevel()};
 const sndPaint=()=>{$('snd').innerHTML=`<i class="fa-duotone fa-light fa-${S.snd?'volume':'volume-xmark'} fa-fw ico" aria-hidden="true"></i>${S.snd?'Sound on':'Sound off'}`;$('snd').setAttribute('aria-pressed',S.snd)};
 $('snd').onclick=()=>{S.snd=!S.snd;save();sndPaint()};
-$('reset-go').onclick=()=>{S.sc={};S.n={};save();['ws','sf','rl'].forEach(drawScore);drawTrouble();
+$('reset-go').onclick=()=>{S.sc={};S.n={};save();['ws','sf','rl'].forEach(drawScore);drawTrouble();EXTRA_RESET.forEach(f=>f());
   window.bootstrap?.Modal.getInstance($('reset-modal'))?.hide();$('reset-done').textContent='Scores cleared.';setTimeout(()=>$('reset-done').textContent='',3000)};
 
 /* ---------- keyboard: string numbers (1 = highest) or letters, then fret numbers ---------- */
@@ -535,18 +631,198 @@ document.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||e.tar
   else if(view==='string-fret'&&SF.stage===0&&keyStr(k)>=0)sfStr(keyStr(k));
   else if(view==='string-fret'&&SF.stage===1&&keyFret(k)>=0)sfFin(keyFret(k));
   else if(view==='read-line'&&keyStr(k)>=0)rlAns(keyStr(k));
-  else used=false;if(used)e.preventDefault()});
+  else if(!EXTRA_KEYS.some(f=>f(view,k)))used=false;if(used)e.preventDefault()});
+
+
+/* ---------- Chords and CAGED (guitar only) ---------- */
+/* key names by pitch class: [name, letter index, accidental] */
+const KEYN=[['C',0,0],['D♭',1,-1],['D',1,0],['E♭',2,-1],['E',2,0],['F',3,0],['F♯',3,1],['G',4,0],['A♭',5,-1],['A',5,0],['B♭',6,-1],['B',6,0]];
+const TONE={0:['R',0],3:['♭3',2],4:['3',2],7:['5',4]};
+/* open chords: frets and fingers from the low E string to the high E string (-1 = don't play) */
+const CHORDS=[
+ {n:'C',r:0,f:[-1,3,2,0,1,0],fi:[0,3,2,0,1,0],tip:'Skip the low E string and start your strum on the 5th string. Arch your fingers so the open G and high E ring clearly.'},
+ {n:'A',r:9,f:[-1,0,2,2,2,0],fi:[0,0,1,2,3,0],tip:'Fingers 1, 2 and 3 squeeze side by side into the 2nd fret. Strum from the open A string.'},
+ {n:'G',r:7,f:[3,2,0,0,0,3],fi:[2,1,0,0,0,3],tip:'Strum all six strings. Your 2nd finger on the low E and 3rd finger on the high E frame the chord.'},
+ {n:'E',r:4,f:[0,2,2,1,0,0],fi:[0,2,3,1,0,0],tip:'Strum all six strings. It\'s the A minor shape moved down one string.'},
+ {n:'D',r:2,f:[-1,-1,0,2,3,2],fi:[0,0,0,1,3,2],tip:'Strum only the top four strings, starting from the open D. Your three fingers make a small triangle.'},
+ {n:'Am',r:9,m:1,f:[-1,0,2,2,1,0],fi:[0,0,2,3,1,0],tip:'The E major shape moved up one string. Skip the low E.'},
+ {n:'Em',r:4,m:1,f:[0,2,2,0,0,0],fi:[0,2,3,0,0,0],tip:'Two fingers and all six strings: the easiest chord on the guitar.'},
+ {n:'Dm',r:2,m:1,f:[-1,-1,0,2,3,1],fi:[0,0,0,2,3,1],tip:'Like D major, but the high E string drops from fret 2 to fret 1. Top four strings only.'}
+];
+const fullName=c=>KEYN[c.r][0]+(c.m?' minor':' major');
+/* spell a written pitch m as a chord tone of a chord whose root is pitch class r */
+function spell(r,m){const semi=((m-r)%12+12)%12,t=TONE[semi]||['?',0],K=KEYN[r],l=(K[1]+t[1])%7;let a=((m%12)-PC[l]+12)%12;if(a>6)a-=12;
+  const o=Math.floor((m-a-PC[l])/12)-1;return{l,a,o,i:o*7+l,m,name:LET[l]+(a>0?'♯':a<0?'♭':''),tone:t[0]}}
+const chordNotes=c=>c.f.map((fr,k)=>fr<0?null:spell(c.r,STR[k].m+fr)).filter(Boolean);
+const strum=(ns,gap=.035,dur=2.2)=>ns.forEach((n,j)=>play(n.m,dur,j*gap));
+
+/* chord box: strings run top to bottom, low E on the left */
+const CBX=s=>24+s*22.4,CBY=f=>44+(f-.5)*26;
+function chordBox(svg,c,lab,noName){let h='';
+  if(!noName)h+=`<text class="cbn" x="80" y="16" text-anchor="middle">${c.n}</text>`;
+  for(let s=0;s<6;s++)h+=`<line class="cs" x1="${CBX(s)}" x2="${CBX(s)}" y1="44" y2="148" stroke-width="${1+(5-s)*.3}"/>`;
+  for(let r=0;r<=4;r++)h+=`<line class="${r?'cf':'cnut'}" x1="${CBX(0)-1}" x2="${CBX(5)+1}" y1="${44+r*26}" y2="${44+r*26}"/>`;
+  c.f.forEach((fr,s)=>{const x=CBX(s);if(fr<0){h+=`<text class="cx" x="${x}" y="36" text-anchor="middle">×</text>`;return}
+    const n=spell(c.r,STR[s].m+fr),rt=n.tone==='R'?' rt':'',t=lab==='fi'?c.fi[s]:lab==='note'?n.name:n.tone;
+    if(fr===0)h+=`<circle class="co${rt}" cx="${x}" cy="32" r="6"/>`;
+    else h+=`<circle class="cd${rt}" cx="${x}" cy="${CBY(fr)}" r="10.5"/><text class="cdl${rt}" x="${x}" y="${CBY(fr)+4.5}" text-anchor="middle">${t}</text>`;
+    if(lab!=='fi')h+=`<text class="cbl${rt}" x="${x}" y="170" text-anchor="middle">${t}</text>`});
+  svg.innerHTML=h}
+/* the chord stacked on the staff, as whole notes */
+function chordStaff(svg,ns){const W=220,mn=Math.min(...ns.map(n=>n.i)),mx=Math.max(...ns.map(n=>n.i)),bot=Math.max(118,40+(mx-BASE)*SP),H=bot+Math.max(22,(BASE-mn)*SP+18),x=146,y=i=>bot-(i-BASE)*SP;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);let h='';
+  for(let k=0;k<5;k++)h+=`<line class="ln" x1="6" x2="${W-6}" y1="${bot-k*2*SP}" y2="${bot-k*2*SP}"/>`;
+  h+=clef(bot);
+  for(let L=-2;L>=mn-BASE;L-=2)h+=`<line class="ln" x1="${x-16}" x2="${x+16}" y1="${y(BASE+L)}" y2="${y(BASE+L)}"/>`;
+  for(let L=10;L<=mx-BASE;L+=2)h+=`<line class="ln" x1="${x-16}" x2="${x+16}" y1="${y(BASE+L)}" y2="${y(BASE+L)}"/>`;
+  ns.forEach(n=>{if(n.a)h+=acc(n.a,x-28,y(n.i));h+=`<ellipse cx="${x}" cy="${y(n.i)}" rx="9.5" ry="7" fill="none" stroke="var(--ink)" stroke-width="3.2"/>`});
+  svg.innerHTML=h}
+
+/* chord scores keep their own practice list */
+S.cn=S.cn||{};S.ch=S.ch||{k:0,lab:'fi'};S.cg=S.cg||{step:0,key:0,lab:'tone',si:3,n:1,minor:false,focus:null};
+function xScore(k,right,id){const s=sc(k);s.t++;if(right){s.r++;s.st++;s.best=Math.max(s.best,s.st)}else s.st=0;
+  const q=S.cn[id]||(S.cn[id]={r:0,t:0});q.t++;if(right)q.r++;save();drawScore(k);cqTrouble()}
+
+/* ---------- Chords tab ---------- */
+$('ch-pick').innerHTML=CHORDS.map((c,k)=>`<button type="button" class="btn btn-outline-primary" data-c="${k}" aria-label="${fullName(c)}">${c.n}</button>`).join('');
+function chDraw(){const c=CHORDS[S.ch.k],ns=chordNotes(c);
+  $('ch-pick').querySelectorAll('.btn').forEach(b=>{const on=+b.dataset.c===S.ch.k;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)});
+  document.querySelectorAll('[data-lab]').forEach(b=>{const on=b.dataset.lab===S.ch.lab;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)});
+  chordBox($('ch-box'),c,S.ch.lab);chordStaff($('ch-staff'),ns);
+  $('ch-notes').innerHTML=`Low to high: <b>${ns.map(n=>n.name).join(' ')}</b>`;
+  $('ch-th').textContent=fullName(c)+': '+[...new Set(ns.slice().sort((a,b)=>({'R':0,'3':1,'♭3':1,'5':2}[a.tone])-({'R':0,'3':1,'♭3':1,'5':2}[b.tone])).map(n=>n.name))].join(' ');
+  $('ch-tip').textContent=c.tip}
+$('ch-pick').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;S.ch.k=+b.dataset.c;save();chDraw();strum(chordNotes(CHORDS[S.ch.k]))};
+document.querySelectorAll('[data-lab]').forEach(b=>b.onclick=()=>{S.ch.lab=b.dataset.lab;save();chDraw()});
+$('ch-strum').onclick=()=>strum(chordNotes(CHORDS[S.ch.k]));
+$('ch-arp').onclick=()=>strum(chordNotes(CHORDS[S.ch.k]),.4,1.4);
+
+/* Name the chord */
+const CQ={k:-1,done:false};
+$('cq-pick').style.setProperty('--n',4);
+$('cq-pick').innerHTML=CHORDS.map((c,k)=>`<button type="button" class="btn btn-outline-secondary" data-c="${k}">${c.n}<small>${c.m?'minor':'major'}</small></button>`).join('');
+function cqNew(){const w=CHORDS.map((c,k)=>k===CQ.k?0:1+(S.cn[c.n]?3*(S.cn[c.n].t-S.cn[c.n].r)/(S.cn[c.n].t+1):0));let r=Math.random()*w.reduce((a,b)=>a+b,0),k=0;for(;k<w.length-1;k++){r-=w[k];if(r<=0)break}
+  CQ.k=k;CQ.done=false;clearBtns('cq-pick');fbSet($('cq-fb'));chordBox($('cq-box'),CHORDS[k],'fi',true)}
+function cqAns(k){if(CQ.done)return;const c=CHORDS[CQ.k],r=k===CQ.k;CQ.done=true;mark('cq-pick','c',k,v=>v===CQ.k);xScore('ch',r,c.n);strum(chordNotes(c));chordBox($('cq-box'),c,'note');
+  fbSet($('cq-fb'),r?'good':'miss',r?`<b>Yes!</b> That's ${fullName(c)}.`:`<b>Not quite.</b> That's <b>${fullName(c)}</b>. ${c.tip}`);
+  if(r){const cur=CQ.k;setTimeout(()=>{if(CQ.k===cur&&CQ.done&&view==='chords')cqNew()},1600)}}
+function cqTrouble(){const L=CHORDS.filter(c=>S.cn[c.n]&&S.cn[c.n].t>S.cn[c.n].r);$('cq-tr').innerHTML=L.length?L.map(c=>`<span>${c.n}<small>${S.cn[c.n].r}/${S.cn[c.n].t}</small></span>`).join(''):'<span class="empty">Nothing yet. Missed chords show up here and come up more often.</span>'}
+$('cq-pick').onclick=e=>{const b=e.target.closest('[data-c]');if(b)cqAns(+b.dataset.c)};
+$('cq-next').onclick=cqNew;$('cq-hear').onclick=()=>strum(chordNotes(CHORDS[CQ.k]));
+
+/* ---------- CAGED ---------- */
+const SH=['C','A','G','E','D'],SHMIN={1:5,3:6,4:7},SHC=['var(--c0)','var(--c1)','var(--c2)','var(--c3)','var(--c4)'];
+/* shape si moved so that it plays a chord whose root is pitch class key */
+function place(si,key,minor){const c=CHORDS[minor&&SHMIN[si]!=null?SHMIN[si]:si],n=((key-c.r)%12+12)%12;
+  return{si,key,minor:!!c.m,n,c,f:c.f.map(x=>x<0?-1:x+n),bar:n>0?c.f.map(x=>x===0):null}}
+const pName=p=>KEYN[p.key][0]+(p.minor?' minor':' major');
+const rootStrings=c=>c.f.map((fr,k)=>fr>=0&&spell(c.r,STR[k].m+fr).tone==='R'?6-k:0).filter(Boolean);
+function shapeBoard(svg,P,o={}){const fn=15,W=NUT+fn*FW+8,yb=Y0+(NS-1)*GAP,H=yb+(o.legend?60:30);
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.minWidth=Math.round(W*.78)+'px';svg.style.maxWidth='';
+  const foc=p=>o.focus==null||o.focus===p.si,ord=P.slice().sort((a,b)=>foc(a)-foc(b));
+  let h=`<text class="fn" x="${FX(0)}" y="18" text-anchor="middle">Open</text>`;
+  for(let f=1;f<=fn;f++)h+=`<text class="fn" x="${FX(f)}" y="18" text-anchor="middle">${f}</text>`;
+  h+=`<rect class="bd" x="${NUT}" y="${Y0-18}" width="${W-NUT-4}" height="${yb-Y0+36}" rx="4"/>`;
+  ord.forEach(p=>{const fr=p.f.filter(x=>x>=0),lo=Math.min(...fr),hi=Math.max(...fr),x0=lo===0?FX(0)-20:NUT+(lo-1)*FW+2,x1=NUT+hi*FW-2;
+    h+=`<rect x="${x0}" y="${Y0-22}" width="${x1-x0}" height="${yb-Y0+44}" rx="8" fill="${SHC[p.si]}" opacity="${foc(p)?.22:.07}"/>`;
+    if(o.legend){const cx=(x0+x1)/2;h+=`<g class="lg" data-si="${p.si}" tabindex="0" role="button" aria-label="${SH[p.si]} shape"><rect x="${cx-17}" y="${yb+28}" width="34" height="26" rx="7" fill="${SHC[p.si]}" opacity="${foc(p)?1:.4}"/><text class="lgt" x="${cx}" y="${yb+46}" text-anchor="middle">${SH[p.si]}</text></g>`}});
+  const my=Y0+(NS-1)*GAP/2;[3,5,7,9,15].forEach(f=>h+=`<circle class="inl" cx="${FX(f)}" cy="${my}" r="6"/>`);
+  h+=`<circle class="inl" cx="${FX(12)}" cy="${my-GAP}" r="6"/><circle class="inl" cx="${FX(12)}" cy="${my+GAP}" r="6"/>`;
+  for(let f=1;f<=fn;f++)h+=`<line class="fw" x1="${NUT+f*FW}" x2="${NUT+f*FW}" y1="${Y0-18}" y2="${yb+18}"/>`;
+  h+=`<line class="nut" x1="${NUT}" x2="${NUT}" y1="${Y0-18}" y2="${yb+18}"/>`;
+  for(let k=0;k<NS;k++)h+=`<line class="str" x1="22" x2="${W-4}" y1="${FY(k)}" y2="${FY(k)}" stroke-width="${1+(NS-1-k)*.45}"/><text class="sn" x="6" y="${FY(k)+5}">${STR[k].n}</text>`;
+  ord.forEach(p=>{if(!p.bar)return;const ks=p.bar.map((b,k)=>b?k:-1).filter(k=>k>=0);if(!ks.length)return;
+    h+=`<rect class="barre" x="${FX(p.n)-10}" y="${FY(Math.max(...ks))-12}" width="20" height="${FY(Math.min(...ks))-FY(Math.max(...ks))+24}" rx="10" opacity="${foc(p)?.45:.12}"/>`});
+  ord.forEach(p=>p.f.forEach((fr,k)=>{if(fr<0)return;const n=spell(p.key,STR[k].m+fr),rt=n.tone==='R'?' t':'',cx=FX(fr),cy=FY(k);
+    h+=`<g opacity="${foc(p)?1:.32}"><circle class="d${rt}" cx="${cx}" cy="${cy}" r="13"/><text class="dl${rt}" x="${cx}" y="${cy+4.5}" text-anchor="middle">${o.lab==='note'?n.name:n.tone}</text></g>`}));
+  svg.innerHTML=h}
+const fiveBoxes=lab=>`<div class="cgfive">${[0,1,2,3,4].map(si=>`<figure><svg class="cbox" viewBox="0 0 160 182" data-box="${si}" aria-label="${SH[si]} shape"></svg><figcaption><span class="chip" style="background:${SHC[si]}">${SH[si]}</span> shape</figcaption></figure>`).join('')}</div>`;
+const keySel=id=>`<label class="d-flex align-items-center gap-2 fw-bold" for="${id}">Key <select class="form-select" id="${id}">${KEYN.map((k,i)=>`<option value="${i}">${k[0]}</option>`).join('')}</select></label>`;
+const labSeg=()=>`<div class="btn-group seg" role="group" aria-label="Label the dots with"><button type="button" class="btn btn-outline-primary" data-cl="tone">Chord tones</button><button type="button" class="btn btn-outline-primary" data-cl="note">Note names</button></div>`;
+const ord2=n=>ord(n);
+const STEPS=[
+ {t:'Five open shapes',p:()=>`<p>The CAGED system is built from five open chords you may already know: <b>C, A, G, E and D</b>. Said in that order they spell CAGED. Each one is a <b>shape</b>, a pattern of fingers you can slide anywhere on the neck to play other chords.</p>`,
+  fig:()=>fiveBoxes(),draw:()=>document.querySelectorAll('[data-box]').forEach(s=>chordBox(s,CHORDS[+s.dataset.box],'fi')),cap:()=>'Numbers are fingers. Gold dots are the root, the note that names the chord.'},
+ {t:'Find the root in each shape',p:()=>`<p>The root is the note that names the chord. When you move a shape, its root tells you which chord you're playing, so learn which string each shape's lowest root is on:</p><ul class="cgl">${[0,1,2,3,4].map(si=>`<li><b>${SH[si]} shape:</b> ${ord(rootStrings(CHORDS[si])[0])} string${rootStrings(CHORDS[si]).length>1?` (also the ${rootStrings(CHORDS[si]).slice(1).map(ord).join(' and ')})`:''}</li>`).join('')}</ul>`,
+  fig:()=>fiveBoxes(),draw:()=>document.querySelectorAll('[data-box]').forEach(s=>chordBox(s,CHORDS[+s.dataset.box],'tone')),cap:()=>'R is the root, 3 the 3rd and 5 the 5th of the chord. Every major chord is built from just these three notes.'},
+ {t:'Move a shape up the neck',p:()=>`<p>Slide a shape up the neck and your 1st finger takes the place of the nut, pressing down every string that used to be open. That's a <b>barre chord</b>. The E and A shapes are the ones you'll use most: put the root on the 6th or 5th string and you can play any major or minor chord.</p>`,
+  ctl:()=>`<div class="btn-group seg" role="group" aria-label="Shape">${SH.map((s,i)=>`<button type="button" class="btn btn-outline-primary" data-msi="${i}">${s} shape</button>`).join('')}</div><div class="btn-group seg" role="group" aria-label="Major or minor"><button type="button" class="btn btn-outline-primary" data-mq="0">Major</button><button type="button" class="btn btn-outline-primary" data-mq="1">Minor</button></div><div class="d-flex align-items-center gap-2"><button type="button" class="btn btn-outline-secondary btn-sm" id="mv-dn" aria-label="Down a fret">−</button><b id="mv-n" class="text-nowrap"></b><button type="button" class="btn btn-outline-secondary btn-sm" id="mv-up" aria-label="Up a fret">+</button></div>`,
+  fig:()=>`<svg class="fret" id="cg-board" viewBox="0 0 740 230" aria-label="Fretboard"></svg>`,
+  draw:()=>{const g=S.cg,minor=g.minor&&SHMIN[g.si]!=null,base=CHORDS[minor?SHMIN[g.si]:g.si],p=place(g.si,(base.r+g.n)%12,minor);
+    document.querySelectorAll('[data-msi]').forEach(b=>{const on=+b.dataset.msi===g.si;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)});
+    document.querySelectorAll('[data-mq]').forEach(b=>{const on=+b.dataset.mq===(minor?1:0);b.classList.toggle('active',on);b.setAttribute('aria-pressed',on);if(b.dataset.mq==='1')b.disabled=SHMIN[g.si]==null});
+    $('mv-n').textContent=g.n?`Barre at fret ${g.n}`:'Open position';$('mv-dn').disabled=g.n<=0;$('mv-up').disabled=g.n>=12;
+    shapeBoard($('cg-board'),[p],{lab:'tone'});
+    const rs=p.f.map((fr,k)=>fr>=0&&spell(p.key,STR[k].m+fr).tone==='R'?{k,fr}:null).filter(Boolean)[0];
+    $('cg-cap').innerHTML=`<b>${SH[g.si]} shape${g.n?`, moved up ${g.n} fret${g.n>1?'s':''}`:''}: ${pName(p)}.</b> Root on the ${ord(6-rs.k)} string, ${rs.fr?'fret '+rs.fr:'open'}.${SHMIN[g.si]==null?` The ${SH[g.si]} shape is almost always played as a major chord.`:''}`},
+  bind:()=>{document.querySelectorAll('[data-msi]').forEach(b=>b.onclick=()=>{S.cg.si=+b.dataset.msi;save();cgDraw();cgPlay()});
+    document.querySelectorAll('[data-mq]').forEach(b=>b.onclick=()=>{S.cg.minor=b.dataset.mq==='1';save();cgDraw();cgPlay()});
+    $('mv-dn').onclick=()=>{S.cg.n=Math.max(0,S.cg.n-1);save();cgDraw();cgPlay()};$('mv-up').onclick=()=>{S.cg.n=Math.min(12,S.cg.n+1);save();cgDraw();cgPlay()}}},
+ {t:'One chord, five places',p:()=>`<p>Any chord can be played with all five shapes, one after another up the neck. They overlap: the top of one shape is the bottom of the next, sharing the same notes. Pick a key, then tap a shape's letter under the fretboard to see it on its own.</p>`,
+  ctl:()=>keySel('cg-key')+labSeg(),fig:()=>`<svg class="fret" id="cg-board" viewBox="0 0 740 250" aria-label="Fretboard"></svg>`,
+  draw:()=>{const g=S.cg,P=[0,1,2,3,4].map(si=>place(si,g.key,false)),srt=P.slice().sort((a,b)=>a.n-b.n);$('cg-key').value=g.key;cgLab();
+    shapeBoard($('cg-board'),P,{legend:true,focus:g.focus,lab:g.lab});
+    $('cg-cap').innerHTML=`<b>${pName(P[0])}</b> up the neck: ${srt.map(p=>`${SH[p.si]} shape ${p.n?'at fret '+p.n:'in open position'}`).join(', ')}, then the ${SH[srt[0].si]} shape again at fret ${srt[0].n+12}.${g.focus!=null?' Tap the letter again to see all five.':''}`},
+  bind:()=>{$('cg-key').onchange=e=>{S.cg.key=+e.target.value;S.cg.focus=null;save();cgDraw();cgPlayKey()};cgLabBind();
+    const svg=$('cg-board'),pick=t=>{const si=+t.dataset.si;S.cg.focus=S.cg.focus===si?null:si;save();cgDraw();if(S.cg.focus!=null)strum(place(si,S.cg.key,false).f.map((fr,k)=>fr<0?null:{m:STR[k].m+fr}).filter(Boolean))};
+    svg.onclick=e=>{const t=e.target.closest('[data-si]');if(t)pick(t)};svg.onkeydown=e=>{const t=e.target.closest('[data-si]');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(t)}}}},
+ {t:'Put it to work',p:()=>`<ul class="cgl"><li><b>Any chord, anywhere:</b> find the root on the 6th string and use the E shape, or on the 5th string and use the A shape.</li><li><b>Stay in one area:</b> if the next chord is far away, play it with the neighbouring shape instead of jumping up or down the neck.</li><li><b>Soloing:</b> the chord tones inside each shape are the safest notes to land on over that chord.</li><li><b>Practice:</b> pick a key and play all five shapes from the nut up and back, saying each shape's name. Then try the quiz below.</li></ul>`,
+  ctl:()=>keySel('cg-key')+labSeg(),fig:()=>`<svg class="fret" id="cg-board" viewBox="0 0 740 250" aria-label="Fretboard"></svg>`,
+  draw:()=>{const g=S.cg,P=[1,3].map(si=>place(si,g.key,false));$('cg-key').value=g.key;cgLab();shapeBoard($('cg-board'),P,{legend:true,lab:g.lab});
+    $('cg-cap').innerHTML=`The two barre shapes for <b>${pName(P[0])}</b>: the E shape with its root on the 6th string at fret ${P[1].n}, and the A shape with its root on the 5th string at fret ${P[0].n}.`},
+  bind:()=>{$('cg-key').onchange=e=>{S.cg.key=+e.target.value;save();cgDraw();cgPlayKey()};cgLabBind()}}
+];
+function cgLab(){document.querySelectorAll('[data-cl]').forEach(b=>{const on=b.dataset.cl===S.cg.lab;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)})}
+function cgLabBind(){document.querySelectorAll('[data-cl]').forEach(b=>b.onclick=()=>{S.cg.lab=b.dataset.cl;save();cgDraw()})}
+const shapeNotes=p=>p.f.map((fr,k)=>fr<0?null:{m:STR[k].m+fr}).filter(Boolean);
+function cgPlay(){const g=S.cg,minor=g.minor&&SHMIN[g.si]!=null,base=CHORDS[minor?SHMIN[g.si]:g.si];strum(shapeNotes(place(g.si,(base.r+g.n)%12,minor)))}
+function cgPlayKey(){strum(shapeNotes(place(3,S.cg.key,false)))}
+$('cg-steps').innerHTML=STEPS.map((s,i)=>`<button type="button" class="btn btn-outline-primary" data-step="${i}" aria-label="Step ${i+1}: ${s.t}">${i+1}<span class="d-none d-md-inline"> ${s.t.split(' ')[0]==='One'?'Five places':s.t.split(' ').slice(-1)[0]==='shapes'?'Shapes':s.t.split(' ')[0]==='Find'?'Roots':s.t.split(' ')[0]==='Move'?'Move':'Use it'}</span></button>`).join('');
+function cgDraw(){const st=STEPS[S.cg.step];
+  document.querySelectorAll('[data-step]').forEach(b=>{const on=+b.dataset.step===S.cg.step;b.classList.toggle('active',on);b.setAttribute('aria-current',on?'step':'false')});
+  st.draw();$('cg-prev').disabled=S.cg.step===0;$('cg-next').disabled=S.cg.step===STEPS.length-1;if(!st.draw.toString().includes('cg-cap'))$('cg-cap').textContent=st.cap?st.cap():''}
+function cgStep(i){S.cg.step=Math.max(0,Math.min(STEPS.length-1,i));save();const st=STEPS[S.cg.step];
+  $('cg-h').textContent=`Step ${S.cg.step+1} · ${st.t}`;$('cg-p').innerHTML=st.p();$('cg-ctl').innerHTML=st.ctl?st.ctl():'';$('cg-fig').innerHTML=st.fig();$('cg-cap').textContent='';
+  if(st.bind)st.bind();cgDraw()}
+$('cg-steps').onclick=e=>{const b=e.target.closest('[data-step]');if(b)cgStep(+b.dataset.step)};
+$('cg-prev').onclick=()=>cgStep(S.cg.step-1);$('cg-next').onclick=()=>cgStep(S.cg.step+1);
+
+/* Name the shape quiz */
+const CS={p:null,stage:0,rs:false};
+$('cs-shape').style.setProperty('--n',5);$('cs-key').style.setProperty('--n',6);
+$('cs-shape').innerHTML=SH.map((s,i)=>`<button type="button" class="btn btn-outline-secondary" data-h="${i}">${s}<small>shape</small></button>`).join('');
+$('cs-key').innerHTML=KEYN.map((k,i)=>`<button type="button" class="btn btn-outline-secondary" data-y="${i}">${k[0]}</button>`).join('');
+$('cs-ref').innerHTML=[0,1,2,3,4].map(si=>{const r=rootStrings(CHORDS[si]);return `<tr><td><span class="chip" style="background:${SHC[si]}">${SH[si]}</span></td><td>${ord(r[0])}${r.length>1?` <small class="text-body-secondary">(also ${r.slice(1).map(ord).join(', ')})</small>`:''}</td></tr>`}).join('');
+function csNew(){let p;do{p=place(Math.floor(Math.random()*5),Math.floor(Math.random()*12),false)}while(CS.p&&p.si===CS.p.si&&p.key===CS.p.key);
+  CS.p=p;CS.stage=0;clearBtns('cs-shape');clearBtns('cs-key',true);fbSet($('cs-fb'));shapeBoard($('cs-board'),[p],{lab:'tone'})}
+function csShape(i){if(CS.stage!==0)return;CS.rs=i===CS.p.si;CS.stage=1;mark('cs-shape','h',i,v=>v===CS.p.si);clearBtns('cs-key');
+  fbSet($('cs-fb'),'info',CS.rs?`<b>Right: the ${SH[i]} shape.</b> Now, which chord? Find a gold root and name its note.`:`<b>It's the ${SH[CS.p.si]} shape.</b> Now, which chord? Find a gold root and name its note.`)}
+function csKey(i){if(CS.stage!==1)return;const p=CS.p,rk=i===p.key,r=CS.rs&&rk;CS.stage=2;mark('cs-key','y',i,v=>v===p.key);xScore('cs',r,SH[p.si]+' shape');strum(shapeNotes(p));
+  const rs=p.f.map((fr,k)=>fr>=0&&spell(p.key,STR[k].m+fr).tone==='R'?{k,fr}:null).filter(Boolean)[0];
+  const what=`The ${SH[p.si]} shape ${p.n?`moved up ${p.n} fret${p.n>1?'s':''}`:'in open position'} plays <b>${pName(p)}</b>: its root is on the ${ord(6-rs.k)} string, ${rs.fr?'fret '+rs.fr:'open'}.`;
+  fbSet($('cs-fb'),r?'good':'miss',r?`<b>Both right!</b> ${what}`:`<b>${CS.rs?'Right shape, wrong chord.':rk?'Right chord, wrong shape.':'Not quite.'}</b> ${what}`);
+  shapeBoard($('cs-board'),[p],{lab:'note'});if(r){const cur=p;setTimeout(()=>{if(CS.p===cur&&view==='caged')csNew()},2200)}}
+$('cs-shape').onclick=e=>{const b=e.target.closest('[data-h]');if(b)csShape(+b.dataset.h)};
+$('cs-key').onclick=e=>{const b=e.target.closest('[data-y]');if(b)csKey(+b.dataset.y)};
+$('cs-next').onclick=csNew;$('cs-hear').onclick=()=>strum(shapeNotes(CS.p));
+
+EXTRA_KEYS.push((v,k)=>{if(v==='caged'&&CS.stage===0&&'CAGED'.includes(k)){csShape('CAGED'.indexOf(k));return true}return false});
+EXTRA_REDRAW.push(()=>{chDraw();cgDraw()});
+EXTRA_RESET.push(()=>{S.cn={};save();['ch','cs'].forEach(drawScore);cqTrouble()});
+chDraw();cqNew();cqTrouble();cgStep(S.cg.step||0);csNew();['ch','cs'].forEach(drawScore);
 
 /* ---------- routing (hash tabs in a Bootstrap navbar) ---------- */
-const VIEWS=['map','which-string','string-fret','read-line'];let view='map';
+const VIEWS=['map','which-string','string-fret','read-line',...(CFG.extraViews||[])];let view='map';
 function route(){const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'map';stopTimers();
   VIEWS.forEach(v=>$('v-'+v).classList.toggle('on',v===view));
+  /* the level picker only applies to the note-reading tabs */
+  const xv=(CFG.extraViews||[]).includes(view);document.querySelectorAll('.lvl > :not(#snd)').forEach(e=>e.hidden=xv);
   document.querySelectorAll('.ks-nav .nav-link').forEach(a=>{const on=a.getAttribute('href')==='#'+view;a.classList.toggle('active',on);if(on){a.setAttribute('aria-current','page');$('nav-cur').textContent=a.textContent}else a.removeAttribute('aria-current')});
   const c=$('nav-links');if(c.classList.contains('show')&&window.bootstrap)bootstrap.Collapse.getOrCreateInstance(c,{toggle:false}).hide();
   if(view==='read-line')rlDraw()}
 window.addEventListener('hashchange',route);
 
-const redrawAll=()=>{drawMap();wsDraw();sfDraw();rlDraw()};
+const redrawAll=()=>{drawMap();wsDraw();sfDraw();rlDraw();EXTRA_REDRAW.forEach(f=>f())};
 const rlRO=new ResizeObserver(()=>{if(RL.line.length)rlDraw()});rlRO.observe($('rl-staff'));
 /* mark the page once the Font Awesome kit has drawn icons, so icon spacing only appears with real icons */
 const faOn=()=>{if(document.querySelector('svg.svg-inline--fa')||[...document.querySelectorAll('i.ico')].some(i=>i.getBoundingClientRect().width>0))document.documentElement.classList.add('fa-on')};
