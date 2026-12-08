@@ -12,4 +12,4 @@ Note-reading practice for beginning guitarists: read a note on the treble staff,
 
 A single self-contained `index.html` (Bootstrap 5.3, Google Fonts and a Font Awesome kit), served with GitHub Pages. Scores are saved in each browser's local storage.
 
-A companion to [Violin Trainer](https://github.com/mharden-hhs/violin-note-reading), [Bass Trainer](https://github.com/mharden-hhs/bass-trainer) and [Music Theory Basic Training](https://github.com/mharden-hhs/key-signature-studio).
+A companion to [Violin Trainer](https://github.com/mharden-hhs/violin-trainer), [Bass Trainer](https://github.com/mharden-hhs/bass-trainer) and [Music Theory Basic Training](https://github.com/mharden-hhs/key-signature-studio).
