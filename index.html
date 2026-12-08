@@ -719,11 +719,15 @@ function chordStaff(svg,ns){const W=230,mn=Math.min(...ns.map(n=>n.i)),mx=Math.m
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);let h='';
   for(let k=0;k<5;k++)h+=`<line class="ln" x1="6" x2="${W-6}" y1="${bot-k*2*SP}" y2="${bot-k*2*SP}"/>`;
   h+=clef(bot);
-  for(let L=-2;L>=mn-BASE;L-=2)h+=`<line class="ln" x1="${x-16}" x2="${x+16}" y1="${y(BASE+L)}" y2="${y(BASE+L)}"/>`;
-  for(let L=10;L<=mx-BASE;L+=2)h+=`<line class="ln" x1="${x-16}" x2="${x+16}" y1="${y(BASE+L)}" y2="${y(BASE+L)}"/>`;
+  /* a second can't share one column: going up, the upper note of each second sits to the right of the lower one */
+  const up=ns.slice().sort((p,q)=>p.i-q.i),side=new Map(),DX=19;
+  up.forEach((n,k)=>side.set(n,k>0&&n.i-up[k-1].i===1&&!side.get(up[k-1])));
+  const flipAt=f=>up.some(n=>side.get(n)&&f(n.i));
+  for(let L=-2;L>=mn-BASE;L-=2){const li=BASE+L;h+=`<line class="ln" x1="${x-16}" x2="${x+16+(flipAt(i=>i<=li)?DX:0)}" y1="${y(li)}" y2="${y(li)}"/>`}
+  for(let L=10;L<=mx-BASE;L+=2){const li=BASE+L;h+=`<line class="ln" x1="${x-16}" x2="${x+16+(flipAt(i=>i>=li)?DX:0)}" y1="${y(li)}" y2="${y(li)}"/>`}
   const cols=[];ns.filter(n=>n.a).sort((p,q)=>q.i-p.i).forEach(n=>{let c=0;while((cols[c]||[]).some(j=>Math.abs(j-n.i)<6))c++;(cols[c]=cols[c]||[]).push(n.i);
     const ax=x-28-c*(Math.abs(n.a)>1?22:15);h+=Math.abs(n.a)>1?acc(-1,ax-6,y(n.i))+acc(-1,ax+4,y(n.i)):acc(n.a,ax,y(n.i))});
-  ns.forEach(n=>h+=`<ellipse cx="${x}" cy="${y(n.i)}" rx="9.5" ry="7" fill="none" stroke="var(--ink)" stroke-width="3.2"/>`);
+  ns.forEach(n=>h+=`<ellipse cx="${x+(side.get(n)?DX:0)}" cy="${y(n.i)}" rx="9.5" ry="7" fill="none" stroke="var(--ink)" stroke-width="3.2"/>`);
   svg.innerHTML=h}
 
 /* a jazz voicing moved to a key: the lowest position on frets 1 to 15 */
