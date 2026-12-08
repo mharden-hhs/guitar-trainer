@@ -176,7 +176,7 @@ details summary{font-weight:700;cursor:pointer;margin-top:16px}
 .chip{display:inline-block;min-width:26px;padding:1px 7px;border-radius:7px;color:#fff;font-weight:900;text-align:center}
 .cgtext p,.cgl{max-width:80ch}.cgl{padding-left:1.2em;margin:6px 0 0}.cgl li{margin:4px 0;font-weight:300}.cgl li b{font-weight:700}.cgl li::marker{color:var(--goldd)}
 .pick.keys12 .btn{font-size:19px;min-height:48px}
-.subtabs .btn{min-height:44px;font-size:15px;padding:8px 16px}
+.subtabs{flex-wrap:wrap}.subtabs .btn{min-height:44px;font-size:15px;padding:8px 16px}
 .resol{display:flex;align-items:center;gap:4px}.resol .arrow{font-size:30px;color:var(--soft);font-weight:300}
 .cbox.small{width:140px}
 .cbox .cfr{font:700 12px var(--lato);fill:var(--soft)}
@@ -202,7 +202,6 @@ details summary{font-weight:700;cursor:pointer;margin-top:16px}
         <li class="nav-item"><a class="nav-link" href="#string-fret"><i class="fa-duotone fa-light fa-hand fa-fw ico" aria-hidden="true"></i>String &amp; Fret</a></li>
         <li class="nav-item"><a class="nav-link" href="#read-line"><i class="fa-duotone fa-light fa-book-open fa-fw ico" aria-hidden="true"></i>Read a Line</a></li>
         <li class="nav-item"><a class="nav-link" href="#chords"><i class="fa-duotone fa-light fa-table-cells fa-fw ico" aria-hidden="true"></i>Chords</a></li>
-        <li class="nav-item"><a class="nav-link" href="#caged"><i class="fa-duotone fa-light fa-route fa-fw ico" aria-hidden="true"></i>CAGED</a></li>
       </ul>
     </div>
   </div>
@@ -313,7 +312,8 @@ details summary{font-weight:700;cursor:pointer;margin-top:16px}
 
 
 <section id="v-chords" class="view">
-  <div class="btn-group seg subtabs mb-3" role="group" aria-label="Chord sets" id="ch-sub"><button type="button" class="btn btn-outline-primary" data-sub="open">Open chords</button><button type="button" class="btn btn-outline-primary" data-sub="sev">Open 7th chords</button><button type="button" class="btn btn-outline-primary" data-sub="jazz">Jazz voicings</button></div>
+  <div class="btn-group seg subtabs mb-3" role="group" aria-label="Chord sets" id="ch-sub"><button type="button" class="btn btn-outline-primary" data-sub="open">Open chords</button><button type="button" class="btn btn-outline-primary" data-sub="sev">Open 7th chords</button><button type="button" class="btn btn-outline-primary" data-sub="jazz">Jazz voicings</button><button type="button" class="btn btn-outline-primary" data-sub="caged">CAGED</button></div>
+  <div id="ch-main">
   <div class="row g-4 align-items-start">
     <div class="col-lg-7"><div class="card"><div class="card-body">
       <div class="toolbar">
@@ -347,9 +347,8 @@ details summary{font-weight:700;cursor:pointer;margin-top:16px}
       <div class="notes" id="cq-tr"></div>
     </div></div></div>
   </div>
-</section>
-
-<section id="v-caged" class="view">
+  </div>
+  <div id="ch-caged" class="d-none">
   <div class="card"><div class="card-body">
     <div class="toolbar">
       <h2 class="ks-title">The CAGED system</h2>
@@ -380,7 +379,10 @@ details summary{font-weight:700;cursor:pointer;margin-top:16px}
       <div class="tip"><h3>The order never changes</h3><p class="mb-0">Going up the neck the shapes always follow C, A, G, E, D, then C again. Only the starting shape changes with the key.</p></div>
     </div></div></div>
   </div>
+  </div>
 </section>
+
+
 
 </main>
 <footer class="border-top py-3 small text-body-secondary"><div class="container-xl d-flex flex-wrap gap-3 align-items-center justify-content-between">
@@ -401,7 +403,7 @@ details summary{font-weight:700;cursor:pointer;margin-top:16px}
 {
 /* ---------- instrument: strings (lowest first, written pitch as MIDI), clef, levels ---------- */
 const CFG={
- key:'gnr',clef:'treble',base:30,tr:-12,start:'top',extraViews:['chords','caged'],
+ key:'gnr',clef:'treble',base:30,tr:-12,start:'top',extraViews:['chords'],
  strings:[{n:'E',lab:'Low E',m:52},{n:'A',lab:'A',m:57},{n:'D',lab:'D',m:62},{n:'G',lab:'G',m:67},{n:'B',lab:'B',m:71},{n:'E',lab:'High E',m:76}],
  letterKeys:{A:1,D:2,G:3,B:4},keysTxt:'1 to 6 (1 = high E) or A, D, G, B',
  howTo:'Each string covers five frets before the next string takes over: fret 5 on one string is the next open string, except on the G string, where fret 4 is the open B.',
@@ -754,7 +756,8 @@ function chPickRender(){const sub=S.ch.sub;
   if(sub==='sev')$('ch-pick').innerHTML=SEV.map((c,k)=>`<button type="button" class="btn btn-outline-primary" data-c="${k}">${c.n}</button>`).join('');
   if(sub==='jazz')$('ch-pick').innerHTML=JAZZ.map((v,k)=>v.s===S.ch.rs?`<button type="button" class="btn btn-outline-primary" data-c="${k}">${v.n}</button>`:'').join('')}
 function chDraw(){const sub=S.ch.sub,c=SUBS[sub].cur(),ns=chordNotes(c),sel=sub==='open'?S.ch.k:sub==='sev'?S.ch.s7:S.ch.jz;
-  document.querySelectorAll('[data-sub]').forEach(b=>{const on=b.dataset.sub===sub;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)});
+  document.querySelectorAll('[data-sub]').forEach(b=>{const on=S.ch.cagedOn?b.dataset.sub==='caged':b.dataset.sub===sub;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)});
+  $('ch-main').classList.toggle('d-none',!!S.ch.cagedOn);$('ch-caged').classList.toggle('d-none',!S.ch.cagedOn);
   $('ch-pick').querySelectorAll('.btn').forEach(b=>{const on=+b.dataset.c===sel;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)});
   document.querySelectorAll('[data-lab]').forEach(b=>{const on=b.dataset.lab===S.ch.lab;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)});
   document.querySelectorAll('[data-rs]').forEach(b=>{const on=+b.dataset.rs===S.ch.rs;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)});
@@ -770,7 +773,7 @@ function chDraw(){const sub=S.ch.sub,c=SUBS[sub].cur(),ns=chordNotes(c),sel=sub=
     $('ch-credit').textContent='Voicings from Brian Rabuse, Basic Chord Voicings for Guitar.'}
   else{$('ch-th').textContent=sub==='sev'?`${c.n} → ${c.to.n}: ${spelled.map(e=>e[1]).join(' ')}`:fullName(c)+': '+spelled.map(e=>e[1]).join(' ');
     $('ch-tip').textContent=c.tip+(sub==='sev'?` Play ${c.n}, then ${c.to.n}: the ♭7 steps down and the 3rd steps up.`:'');$('ch-credit').textContent=''}}
-$('ch-sub').onclick=e=>{const b=e.target.closest('[data-sub]');if(!b)return;S.ch.sub=b.dataset.sub;save();chPickRender();chDraw();cqNew();cqScore();cqTrouble()};
+$('ch-sub').onclick=e=>{const b=e.target.closest('[data-sub]');if(!b)return;if(b.dataset.sub==='caged'){S.ch.cagedOn=true;save();chDraw();cgDraw();return}S.ch.cagedOn=false;S.ch.sub=b.dataset.sub;save();chPickRender();chDraw();cqNew();cqScore();cqTrouble()};
 $('ch-pick').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const k=+b.dataset.c;if(S.ch.sub==='open')S.ch.k=k;else if(S.ch.sub==='sev')S.ch.s7=k;else S.ch.jz=k;save();chDraw();strum(chordNotes(SUBS[S.ch.sub].cur()))};
 document.querySelectorAll('[data-lab]').forEach(b=>b.onclick=()=>{S.ch.lab=b.dataset.lab;save();chDraw()});
 document.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{const rs=+b.dataset.rs;if(rs===S.ch.rs)return;const q=JAZZ[S.ch.jz].q;S.ch.rs=rs;
@@ -798,7 +801,7 @@ function cqAns(id){if(CQ.done)return;const c=CQ.c,want=cId(c),r=id===want;CQ.don
   xScore(CQK[S.ch.sub],r,want);strum(chordNotes(c));chordBox($('cq-box'),c,S.ch.sub==='jazz'?'tone':'note');
   const nm=S.ch.sub==='jazz'?`${c.label}, root on the ${ord(c.s)} string, fret ${c.rootFret}`:S.ch.sub==='sev'?`${c.n}, which resolves to ${c.to.n}`:fullName(c);
   fbSet($('cq-fb'),r?'good':'miss',r?`<b>Yes!</b> That's ${nm}.`:`<b>Not quite.</b> That's <b>${nm}</b>.${c.tip?' '+c.tip:''}`);
-  if(r){const cur=c;setTimeout(()=>{if(CQ.c===cur&&view==='chords')cqNew()},1800)}}
+  if(r){const cur=c;setTimeout(()=>{if(CQ.c===cur&&view==='chords'&&!S.ch.cagedOn)cqNew()},1800)}}
 function cqTrouble(){const O=qOpts(),L=O.filter(o=>S.cn[o.id]&&S.cn[o.id].t>S.cn[o.id].r);
   $('cq-tr').innerHTML=L.length?L.map(o=>`<span>${o.t}<small>${S.cn[o.id].r}/${S.cn[o.id].t}</small></span>`).join(''):'<span class="empty">Nothing yet. Missed chords show up here and come up more often.</span>'}
 $('cq-pick').onclick=e=>{const b=e.target.closest('[data-q]');if(b)cqAns(b.dataset.q)};
@@ -896,15 +899,19 @@ function csKey(i){if(CS.stage!==1)return;const p=CS.p,rk=i===p.key,r=CS.rs&&rk;C
   const rs=p.f.map((fr,k)=>fr>=0&&spell(p.key,STR[k].m+fr).tone==='R'?{k,fr}:null).filter(Boolean)[0];
   const what=`The ${SH[p.si]} shape ${p.n?`moved up ${p.n} fret${p.n>1?'s':''}`:'in open position'} plays <b>${pName(p)}</b>: its root is on the ${ord(6-rs.k)} string, ${rs.fr?'fret '+rs.fr:'open'}.`;
   fbSet($('cs-fb'),r?'good':'miss',r?`<b>Both right!</b> ${what}`:`<b>${CS.rs?'Right shape, wrong chord.':rk?'Right chord, wrong shape.':'Not quite.'}</b> ${what}`);
-  shapeBoard($('cs-board'),[p],{lab:'note'});if(r){const cur=p;setTimeout(()=>{if(CS.p===cur&&view==='caged')csNew()},2200)}}
+  shapeBoard($('cs-board'),[p],{lab:'note'});if(r){const cur=p;setTimeout(()=>{if(CS.p===cur&&view==='chords'&&S.ch.cagedOn)csNew()},2200)}}
 $('cs-shape').onclick=e=>{const b=e.target.closest('[data-h]');if(b)csShape(+b.dataset.h)};
 $('cs-key').onclick=e=>{const b=e.target.closest('[data-y]');if(b)csKey(+b.dataset.y)};
 $('cs-next').onclick=csNew;$('cs-hear').onclick=()=>strum(shapeNotes(CS.p));
 
-EXTRA_KEYS.push((v,k)=>{if(v==='caged'&&CS.stage===0&&'CAGED'.includes(k)){csShape('CAGED'.indexOf(k));return true}return false});
+EXTRA_KEYS.push((v,k)=>{if(v==='chords'&&S.ch.cagedOn&&CS.stage===0&&'CAGED'.includes(k)){csShape('CAGED'.indexOf(k));return true}return false});
 EXTRA_REDRAW.push(()=>{chDraw();cgDraw()});
 EXTRA_RESET.push(()=>{S.cn={};save();drawScore('cs');cqScore();cqTrouble()});
 chDraw();cqNew();cqScore();cqTrouble();cgStep(S.cg.step||0);csNew();drawScore('cs');
+
+/* CAGED now lives under Chords: an old #caged link opens that subtab */
+const cagedLink=()=>{if(location.hash==='#caged'){S.ch.cagedOn=true;save();chDraw();location.replace('#chords')}};
+cagedLink();window.addEventListener('hashchange',cagedLink);
 
 /* ---------- routing (hash tabs in a Bootstrap navbar) ---------- */
 const VIEWS=['map','which-string','string-fret','read-line',...(CFG.extraViews||[])];let view='map';
