@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guitar Trainer</title>
+<script>
+/* Bootstrap colour mode: follow the viewer's data-theme if set, otherwise the system setting */
+(()=>{const r=document.documentElement,mq=matchMedia('(prefers-color-scheme: dark)');
+const set=()=>{const t=r.dataset.theme;r.setAttribute('data-bs-theme',t==='light'||t==='dark'?t:(mq.matches?'dark':'light'))};
+set();mq.addEventListener?.('change',set);new MutationObserver(set).observe(r,{attributes:true,attributeFilter:['data-theme']})})();
+</script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+<script src="https://kit.fontawesome.com/824e8933b1.js" crossorigin="anonymous" async></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,300;0,400;0,700;0,900;1,300&family=Noto+Music&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday practice tool for beginning guitar players: clear, friendly, encouraging
+   IDEA a method-book page: an engraved staff above a fretboard diagram, the way guitar books pair notation with TAB
+   PICTURE the live staff drawn large, and the fretboard showing every spot the note can be played
+   COLOUR same as Music Theory Basic Training: gold banner, navy navbar, link blue, gold for "this note", green/red for checks
+   TYPE Lato throughout (card text in Lato Light); Noto Music for the clef; Font Awesome duotone light icons from the kit
+   LAYOUT Bootstrap 5.3: gold banner over a collapsing navbar; each tab is a row of two cards; lg: two columns, below: stacked */
+:root{--bg:light-dark(#ffffff,#12101a);--ink:light-dark(#17151c,#ece9f2);--soft:light-dark(#5d5866,#aaa4b6);--line:light-dark(#d9d4df,#34303f);--panel:light-dark(#f7f4f8,#1b1825);--wine:light-dark(#24435c,#2c4a63);--wine2:light-dark(#35607f,#5d8db0);--rose:light-dark(#fdecc9,#3b3221);--gold:#fbb954;--goldd:light-dark(#d9962c,#fbb954);--sel:light-dark(#1f6fd1,#6aa8ff);--ok:light-dark(#15803d,#4ade80);--bad:light-dark(#c8102e,#ff6b81);--okbg:light-dark(#e6f6ec,#14301f);--badbg:light-dark(#fde8ec,#3a141d);--lato:Lato,"Helvetica Neue",Arial,sans-serif}
+:root,[data-bs-theme=light]{color-scheme:light}[data-bs-theme=dark]{color-scheme:dark}
+:root,[data-bs-theme]{--bs-body-bg:var(--bg);--bs-body-color:var(--ink);--bs-body-font-family:var(--lato);--bs-body-line-height:1.55;--bs-border-color:var(--line);--bs-secondary-color:var(--soft);--bs-secondary-bg:var(--panel);--bs-tertiary-bg:var(--panel);--bs-emphasis-color:var(--ink);--bs-heading-color:var(--ink);--bs-link-color:var(--sel);--bs-link-hover-color:var(--sel)}
+*{min-width:0}
+body{overflow-x:clip}
+/* card paragraph text in Lato Light; bold inside it stays bold */
+.card-body p,.card-body .tip,.card-body li,.modal-body p,.card-body .fb{font-weight:300}
+.card-body p :is(b,strong),.card-body .tip :is(b,strong),.card-body .fb :is(b,strong){font-weight:700}
+h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing:-.02em;margin:0}
+@media(min-width:1400px){.container-xl{max-width:1240px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* banner and navbar */
+.ks-banner{background:var(--gold);color:#24435c}
+.ks-banner h1{font-size:clamp(32px,4.8vw,50px);font-variant-caps:small-caps;letter-spacing:.01em;color:#24435c}
+.ks-banner p{max-width:70ch;color:#24435c}
+.ks-nav{background:#24435c;--bs-navbar-padding-y:10px;--bs-navbar-color:#fff;--bs-navbar-hover-color:#fff;--bs-navbar-active-color:var(--ink);--bs-navbar-brand-color:#fff;--bs-navbar-brand-hover-color:#fff;--bs-navbar-nav-link-padding-x:16px;--bs-navbar-toggler-border-color:rgba(255,255,255,.35)}
+.ks-nav .navbar-brand{font-weight:700;font-size:18px}
+.ks-nav .navbar-nav{--bs-nav-link-padding-y:12px;--bs-nav-link-font-weight:700;gap:4px}
+.ks-nav .nav-link{font-size:15px;border-radius:10px}
+.fa-on .ico{margin-right:.4em}
+.ks-nav .ico{--fa-primary-color:currentColor;--fa-secondary-color:var(--gold);--fa-secondary-opacity:.9}
+.ks-nav .nav-link.active .ico{--fa-secondary-color:var(--goldd)}
+.btn .ico{--fa-secondary-opacity:.45}
+.ks-nav .nav-link:hover{background:rgba(255,255,255,.1)}
+.ks-nav .nav-link.active,.ks-nav .nav-link.active:hover{background:var(--bg);color:var(--ink)}
+.ks-nav .nav-link:focus-visible{outline:3px solid var(--sel);outline-offset:2px;box-shadow:none}
+@media(min-width:992px){.ks-nav{padding-bottom:0}.ks-nav .navbar-nav{flex-wrap:wrap}.ks-nav .nav-link{border-radius:10px 10px 0 0}}
+@media(max-width:991.98px){.ks-nav .navbar-nav{padding:8px 0 4px}}
+
+/* cards and Bootstrap component theming */
+.card{--bs-card-bg:var(--panel);--bs-card-border-color:var(--line);--bs-card-border-radius:14px;--bs-card-spacer-y:20px;--bs-card-spacer-x:20px}
+@media(max-width:600px){.card{--bs-card-spacer-y:14px;--bs-card-spacer-x:14px}}
+.btn{--bs-btn-font-family:var(--lato);--bs-btn-font-weight:700;--bs-btn-border-radius:10px;--bs-btn-padding-x:16px;min-height:44px}
+.btn:focus-visible{outline:3px solid var(--sel);outline-offset:2px;box-shadow:none}
+.btn-outline-secondary{--bs-btn-color:var(--ink);--bs-btn-bg:var(--bg);--bs-btn-border-color:var(--line);--bs-btn-hover-color:var(--ink);--bs-btn-hover-bg:var(--bg);--bs-btn-hover-border-color:var(--wine2);--bs-btn-active-color:var(--ink);--bs-btn-active-bg:var(--panel);--bs-btn-active-border-color:var(--wine2);--bs-btn-disabled-color:var(--ink);--bs-btn-disabled-bg:var(--bg);--bs-btn-disabled-border-color:var(--line)}
+.btn-primary{--bs-btn-color:#fff;--bs-btn-bg:var(--wine);--bs-btn-border-color:var(--wine);--bs-btn-hover-color:#fff;--bs-btn-hover-bg:var(--wine2);--bs-btn-hover-border-color:var(--wine2);--bs-btn-active-color:#fff;--bs-btn-active-bg:var(--wine2);--bs-btn-active-border-color:var(--wine2)}
+.btn-outline-primary{--bs-btn-color:var(--ink);--bs-btn-bg:var(--bg);--bs-btn-border-color:var(--line);--bs-btn-hover-color:var(--ink);--bs-btn-hover-bg:var(--panel);--bs-btn-hover-border-color:var(--wine2);--bs-btn-active-color:#fff;--bs-btn-active-bg:var(--wine);--bs-btn-active-border-color:var(--wine)}
+.seg .btn{min-height:40px;font-size:14px;padding:6px 12px}
+.btn.ok,.btn.ok:disabled{--bs-btn-color:var(--ok);--bs-btn-bg:var(--okbg);--bs-btn-border-color:var(--ok);--bs-btn-hover-color:var(--ok);--bs-btn-hover-bg:var(--okbg);--bs-btn-hover-border-color:var(--ok);--bs-btn-disabled-color:var(--ok);--bs-btn-disabled-bg:var(--okbg);--bs-btn-disabled-border-color:var(--ok);--bs-btn-disabled-opacity:1}
+.btn.bad,.btn.bad:disabled{--bs-btn-color:var(--bad);--bs-btn-bg:var(--badbg);--bs-btn-border-color:var(--bad);--bs-btn-hover-color:var(--bad);--bs-btn-hover-bg:var(--badbg);--bs-btn-hover-border-color:var(--bad);--bs-btn-disabled-color:var(--bad);--bs-btn-disabled-bg:var(--badbg);--bs-btn-disabled-border-color:var(--bad);--bs-btn-disabled-opacity:1}
+.form-select{font-weight:700;min-height:44px;border-radius:10px;width:auto;max-width:100%}
+.form-select:focus-visible{outline:3px solid var(--sel);outline-offset:2px;box-shadow:none}
+.fb:not(.alert){display:none}
+.fb.alert{border:0;border-left:4px solid;border-radius:12px;padding:14px 16px}
+.fb.alert-success{--bs-alert-bg:var(--okbg);--bs-alert-color:var(--ink);border-left-color:var(--ok)}
+.fb.alert-danger{--bs-alert-bg:var(--badbg);--bs-alert-color:var(--ink);border-left-color:var(--bad)}
+.fb.alert-info{--bs-alert-bg:var(--rose);--bs-alert-color:var(--ink);border-left-color:var(--goldd)}
+.ref{--bs-table-bg:transparent;--bs-table-color:var(--ink);--bs-table-border-color:var(--line);font-size:16px;margin:8px 0 4px}
+.ref>:not(caption)>*>*{padding:7px 6px;vertical-align:top}
+.ref th{font-size:13px;color:var(--soft);font-weight:700}
+.ref td:first-child{font-weight:700;white-space:nowrap}
+.ref td:nth-child(2){white-space:nowrap}
+
+/* page parts */
+.view{display:none}.view.on{display:block}
+.ks-title{font-size:32px}.ks-h{font-size:22px;margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em}
+.lvl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:20px}
+.lvl label{font-weight:700}
+.lvl .desc{color:var(--soft);flex:1 1 260px}
+.staff{width:100%;height:auto;display:block}
+.staff .ln{stroke:var(--ink);stroke-width:1.3}
+.staff .bar{stroke:var(--ink);stroke-width:1.5}
+.staff text{fill:var(--ink)}
+.staff .cur{fill:var(--rose)}
+.staff .hit{cursor:pointer;outline:none}
+.staff .hit:hover{fill:var(--sel);fill-opacity:.07}
+.staff .hit:focus-visible{fill:var(--sel);fill-opacity:.12}
+.staff .fnum{font:700 15px var(--lato);fill:var(--wine2)}
+.staff .nname{font:700 15px var(--lato)}
+.staff .ts{font:900 30px var(--lato);fill:var(--ink)}
+.staff .glab{font:700 13px var(--lato);fill:var(--soft)}
+.staff .gl{stroke:var(--goldd);stroke-width:2}
+.big{font-weight:700;font-family:var(--lato);font-size:clamp(34px,5vw,48px);line-height:1.05}
+.score{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--soft)}
+.score b{font:22px var(--lato);color:var(--ink);display:block;font-variant-numeric:tabular-nums}
+@media (max-width:520px){.score{gap:12px;font-size:12.5px}.score b{font-size:18px}}
+.toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0 8px}
+.pick .btn{--bs-btn-font-weight:700;font-size:24px;min-height:64px;padding:4px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.pick .btn small{font:700 11px var(--lato);color:var(--soft)}
+.pick .btn.ok small,.pick .btn.bad small{color:inherit}
+.pick .btn:disabled:not(.ok):not(.bad){--bs-btn-disabled-opacity:.45}
+.pick-label{font-weight:700;font-size:14px;color:var(--soft);margin:14px 0 -6px}
+.fret{display:block;width:100%;height:auto;margin-top:6px}
+.fret .bd{fill:var(--bg);stroke:var(--line)}
+.fret .str{stroke:var(--soft)}
+.fret .str.on{stroke:var(--goldd)}
+.fret .tape{stroke:var(--goldd);stroke-width:6;opacity:.35}
+.fret .nut{stroke:var(--ink);stroke-width:5}
+.fret .fn{font:700 14px var(--lato);fill:var(--soft)}
+.fret .sn{font:700 16px var(--lato);fill:var(--soft)}
+.fret .sn.on{fill:var(--ink)}
+.fret .d{fill:var(--bg);stroke:var(--wine2);stroke-width:2}
+.fret .d.t{fill:var(--gold);stroke:var(--goldd);stroke-width:3}
+.fret .dl{font:700 14px var(--lato);fill:var(--ink);pointer-events:none}
+.fret .dl.t{fill:#24435c;font-size:15px}
+.fret .hit{cursor:pointer;outline:none}
+.fret .hit:hover .d:not(.t),.fret .hit:focus-visible .d:not(.t){fill:var(--rose)}
+.cap{color:var(--soft);font-size:15px;margin:8px 0 0}
+.cap b{color:var(--ink)}
+.notes{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+.notes span{font:18px var(--lato);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:4px 10px}
+.notes small{font:700 12px var(--lato);color:var(--soft);margin-left:4px}
+.notes .empty{border:0;background:none;padding:4px 0;color:var(--soft);font-size:15px}
+.tip{border-left:4px solid var(--goldd);padding:4px 0 4px 14px;margin:16px 0 0}
+.tip h3{font-size:19px;margin-bottom:4px}
+.det{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px}
+.det .sub{font-size:20px;font-weight:700}
+.scroll{overflow-x:auto}
+details summary{font-weight:700;cursor:pointer;margin-top:16px}
+.keys{color:var(--soft);font-size:14px;margin:0}
+
+/* fretboard additions */
+.pick{grid-template-columns:repeat(var(--n,4),minmax(0,1fr))}
+@media(max-width:520px){.pick.strs .btn{font-size:20px;min-height:58px}.pick.frets .btn{font-size:18px}}
+.fret .fw{stroke:var(--soft);stroke-width:2.2;opacity:.6}
+.fret .win{fill:var(--rose);opacity:.8}
+.fret .inl{fill:var(--line)}
+.fret .d.x{fill:var(--bg);stroke:var(--goldd);stroke-width:2;stroke-dasharray:4 3}
+.fret .dl{font-size:12.5px}
+.fret .dl.t{font-size:13.5px}
+.staff .tl{stroke:var(--soft);stroke-width:1}
+.staff .tabl{font:900 12px var(--lato);fill:var(--soft)}
+.staff .tabn{font:700 13px var(--lato);fill:var(--ink)}
+.staff .tbg{fill:var(--panel)}
+.ref small{font-weight:400}
+</style>
+</head>
+<body>
+<header class="ks-banner pt-4 pb-3">
+  <div class="container-xl">
+    <h1>Guitar Trainer</h1>
+    <p class="mb-0 mt-1">Read the note, find the string and fret. Open position and up the neck, with optional TAB.</p>
+  </div>
+</header>
+<nav class="navbar navbar-expand-lg navbar-dark ks-nav" aria-label="Sections">
+  <div class="container-xl">
+    <span class="navbar-brand d-lg-none" id="nav-cur">Fretboard Map</span>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav-links" aria-controls="nav-links" aria-expanded="false" aria-label="Show sections"><span class="navbar-toggler-icon"></span></button>
+    <div class="collapse navbar-collapse align-self-end" id="nav-links">
+      <ul class="navbar-nav">
+        <li class="nav-item"><a class="nav-link" href="#map"><i class="fa-duotone fa-light fa-guitar fa-fw ico" aria-hidden="true"></i>Fretboard Map</a></li>
+        <li class="nav-item"><a class="nav-link" href="#which-string"><i class="fa-duotone fa-light fa-grip-lines fa-fw ico" aria-hidden="true"></i>Which String?</a></li>
+        <li class="nav-item"><a class="nav-link" href="#string-fret"><i class="fa-duotone fa-light fa-hand fa-fw ico" aria-hidden="true"></i>String &amp; Fret</a></li>
+        <li class="nav-item"><a class="nav-link" href="#read-line"><i class="fa-duotone fa-light fa-book-open fa-fw ico" aria-hidden="true"></i>Read a Line</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<main class="container-xl pt-4 pb-5">
+
+<div class="lvl">
+  <label for="lvl">Level</label>
+  <select class="form-select" id="lvl"></select>
+  <span class="desc" id="lvl-desc"></span>
+  <button type="button" class="btn btn-outline-secondary btn-sm" id="snd" aria-pressed="true">Sound on</button>
+</div>
+
+<section id="v-map" class="view">
+  <div class="row g-4 align-items-start">
+    <div class="col-12"><div class="card"><div class="card-body">
+      <div class="toolbar">
+        <h2 class="ks-title">Every note in this level</h2>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+          <div class="btn-group seg flex-wrap" role="group" aria-label="Show on the staff"><button type="button" class="btn btn-outline-primary" id="lab-n" aria-pressed="false">Note names</button><button type="button" class="btn btn-outline-primary" id="lab-f" aria-pressed="false">Fret numbers</button><button type="button" class="btn btn-outline-primary" id="lab-t" aria-pressed="false">TAB</button></div>
+          <button type="button" class="btn btn-outline-secondary" id="map-play"><i class="fa-duotone fa-light fa-play fa-fw ico" aria-hidden="true"></i>Play them all</button>
+        </div>
+      </div>
+      <p class="text-body-secondary mb-2">Tap a note to see and hear where it's played. Notes are grouped by the string they're usually played on.</p>
+      <div class="scroll"><svg class="staff" id="map-staff" viewBox="0 0 900 230" aria-label="The notes of this level on a staff"></svg></div>
+    </div></div></div>
+    <div class="col-lg-7"><div class="card"><div class="card-body">
+      <div class="det" id="map-det"></div>
+      <div class="d-flex flex-wrap gap-2 align-items-center mt-2"><div class="btn-group seg" role="group" aria-label="Fretboard"><button type="button" class="btn btn-outline-primary" id="lab-e" aria-pressed="true">Show every spot</button></div></div>
+      <div class="scroll"><svg class="fret" id="map-board" viewBox="0 0 600 220" aria-label="Fretboard"></svg></div>
+      <p class="cap" id="map-cap"></p>
+    </div></div></div>
+    <div class="col-lg-5"><div class="card"><div class="card-body">
+      <div class="tip mt-0"><h3>How to tell</h3><p class="mb-0" id="map-tip"></p></div>
+      <table class="table ref mt-3"><thead><tr><th>String</th><th>Notes (fret)</th></tr></thead><tbody id="map-ref"></tbody></table>
+    </div></div></div>
+  </div>
+</section>
+
+<section id="v-which-string" class="view">
+  <div class="row g-4 align-items-start">
+    <div class="col-lg-6"><div class="card"><div class="card-body">
+      <div class="toolbar"><h2 class="ks-title">Which string?</h2><div class="score" id="ws-score"></div></div>
+      <svg class="staff" id="ws-staff" viewBox="0 0 400 170" aria-label="A note on a staff"></svg>
+      <div class="pick strs" id="ws-str"></div>
+      <p class="keys" id="ws-keys"></p>
+      <div class="fb" id="ws-fb" aria-live="polite"></div>
+      <div class="d-flex flex-wrap gap-2 mt-3"><button type="button" class="btn btn-outline-secondary" id="ws-hear"><i class="fa-duotone fa-light fa-play fa-fw ico" aria-hidden="true"></i>Hear it</button><button type="button" class="btn btn-primary" id="ws-next"><i class="fa-duotone fa-light fa-arrow-right fa-fw ico" aria-hidden="true"></i>Next note</button></div>
+    </div></div></div>
+    <div class="col-lg-6"><div class="card"><div class="card-body">
+      <h2 class="ks-h">Where it's played</h2>
+      <div class="scroll"><svg class="fret" id="ws-board" viewBox="0 0 400 220" aria-label="Fretboard"></svg></div>
+      <p class="cap" id="ws-cap"></p>
+      <h3 class="ks-h mt-4">Notes to practice</h3>
+      <div class="notes" id="ws-tr"></div>
+      <details><summary>String cheat sheet</summary><table class="table ref"><thead><tr><th>String</th><th>Notes (fret)</th></tr></thead><tbody class="refb"></tbody></table></details>
+    </div></div></div>
+  </div>
+</section>
+
+<section id="v-string-fret" class="view">
+  <div class="row g-4 align-items-start">
+    <div class="col-lg-6"><div class="card"><div class="card-body">
+      <div class="toolbar"><h2 class="ks-title">String &amp; fret</h2><div class="score" id="sf-score"></div></div>
+      <svg class="staff" id="sf-staff" viewBox="0 0 400 170" aria-label="A note on a staff"></svg>
+      <p class="pick-label">1. Which string?</p>
+      <div class="pick strs" id="sf-str"></div>
+      <p class="pick-label">2. Which fret?</p>
+      <div class="pick frets" id="sf-fin"></div>
+      <p class="keys" id="sf-keys"></p>
+      <div class="fb" id="sf-fb" aria-live="polite"></div>
+      <div class="d-flex flex-wrap gap-2 mt-3"><button type="button" class="btn btn-outline-secondary" id="sf-hear"><i class="fa-duotone fa-light fa-play fa-fw ico" aria-hidden="true"></i>Hear it</button><button type="button" class="btn btn-primary" id="sf-next"><i class="fa-duotone fa-light fa-arrow-right fa-fw ico" aria-hidden="true"></i>Next note</button></div>
+    </div></div></div>
+    <div class="col-lg-6"><div class="card"><div class="card-body">
+      <h2 class="ks-h">Where it's played</h2>
+      <div class="scroll"><svg class="fret" id="sf-board" viewBox="0 0 400 220" aria-label="Fretboard"></svg></div>
+      <p class="cap" id="sf-cap"></p>
+      <div class="tip"><h3>Finding the fret</h3><p class="mb-0" id="sf-tip"></p></div>
+      <h3 class="ks-h mt-4">Notes to practice</h3>
+      <div class="notes" id="sf-tr"></div>
+    </div></div></div>
+  </div>
+</section>
+
+<section id="v-read-line" class="view">
+  <div class="row g-4 align-items-start">
+    <div class="col-lg-7"><div class="card"><div class="card-body">
+      <div class="toolbar"><h2 class="ks-title">Read a line</h2><div class="score" id="rl-score"></div></div>
+      <p class="text-body-secondary mt-1 mb-0">Name the string for each note, left to right, like reading a real piece.</p>
+      <svg class="staff" id="rl-staff" viewBox="0 0 520 170" aria-label="A line of notes"></svg>
+      <div class="pick strs" id="rl-str"></div>
+      <p class="keys" id="rl-keys"></p>
+      <div class="fb" id="rl-fb" aria-live="polite"></div>
+      <div class="d-flex flex-wrap gap-2 mt-3"><button type="button" class="btn btn-outline-secondary" id="rl-hear"><i class="fa-duotone fa-light fa-play fa-fw ico" aria-hidden="true"></i>Play the line</button><button type="button" class="btn btn-primary" id="rl-next"><i class="fa-duotone fa-light fa-arrow-right fa-fw ico" aria-hidden="true"></i>New line</button></div>
+    </div></div></div>
+    <div class="col-lg-5"><div class="card"><div class="card-body">
+      <h2 class="ks-h">Where it's played</h2>
+      <div class="scroll"><svg class="fret" id="rl-board" viewBox="0 0 400 220" aria-label="Fretboard"></svg></div>
+      <p class="cap" id="rl-cap"></p>
+      <h3 class="ks-h mt-4">Notes to practice</h3>
+      <div class="notes" id="rl-tr"></div>
+    </div></div></div>
+  </div>
+</section>
+
+</main>
+<footer class="border-top py-3 small text-body-secondary"><div class="container-xl d-flex flex-wrap gap-3 align-items-center justify-content-between">
+  <div style="max-width:80ch">Scores are saved in this browser only. Guitar music is written an octave higher than it sounds; the sound here plays the real pitch. In TAB, the top line is the 1st (high E) string. Open-position levels use the lowest fret, so B is the open B string.</div>
+  <div class="d-flex align-items-center gap-2"><span id="reset-done" class="text-body-secondary" aria-live="polite"></span><button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#reset-modal"><i class="fa-duotone fa-light fa-rotate-left fa-fw ico" aria-hidden="true"></i>Reset all scores</button></div>
+</div></footer>
+
+<div class="modal fade" id="reset-modal" tabindex="-1" aria-labelledby="reset-title" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+    <div class="modal-header"><h2 class="modal-title fs-5" id="reset-title">Reset all scores?</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+    <div class="modal-body"><p class="mb-0">This clears correct answers, streaks, best streaks and the notes-to-practice lists on every tab, in this browser only. It can't be undone.</p></div>
+    <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button type="button" class="btn btn-danger" id="reset-go"><i class="fa-duotone fa-light fa-rotate-left fa-fw ico" aria-hidden="true"></i>Reset all scores</button></div>
+  </div></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+<script>
+{
+/* ---------- instrument: strings (lowest first, written pitch as MIDI), clef, levels ---------- */
+const CFG={
+ key:'gnr',clef:'treble',base:30,tr:-12,start:'top',
+ strings:[{n:'E',lab:'Low E',m:52},{n:'A',lab:'A',m:57},{n:'D',lab:'D',m:62},{n:'G',lab:'G',m:67},{n:'B',lab:'B',m:71},{n:'E',lab:'High E',m:76}],
+ letterKeys:{A:1,D:2,G:3,B:4},keysTxt:'1 to 6 (1 = high E) or A, D, G, B',
+ howTo:'Each string covers five frets before the next string takes over: fret 5 on one string is the next open string, except on the G string, where fret 4 is the open B.',
+ levels:[
+  {id:'open',t:'Open strings',d:'The six open strings, low to high: E, A, D, G, B, E.',lo:0,hi:0,notes:'E3 A3 D4 G4 B4 E5'},
+  {id:'top',t:'High E and B strings',d:'Open position on the 1st and 2nd strings: B C D, E F G.',lo:0,hi:3,notes:'B4 C5 D5 E5 F5 G5'},
+  {id:'top3',t:'Add the G string',d:'Open position on the top three strings: G A, B C D, E F G.',lo:0,hi:3,notes:'G4 A4 B4 C5 D5 E5 F5 G5'},
+  {id:'low',t:'Low E, A and D strings',d:'Open position on the bottom three strings, down to low E under three ledger lines.',lo:0,hi:3,notes:'E3 F3 G3 A3 B3 C4 D4 E4 F4'},
+  {id:'all',t:'All six strings, open position',d:'Every natural note from low E to the G on the high E string, frets 0 to 3.',lo:0,hi:3,notes:'E3 F3 G3 A3 B3 C4 D4 E4 F4 G4 A4 B4 C5 D5 E5 F5 G5'},
+  {id:'sharp',t:'Sharps in open position',d:'A sharp is one fret higher than the natural note. Frets 0 to 4.',lo:0,hi:4,notes:'F#3 G#3 C#4 D#4 F#4 G#4 C#5 D#5 F#5 G#5'},
+  {id:'flat',t:'Flats in open position',d:'A flat is one fret lower than the natural note. Frets 0 to 4.',lo:0,hi:4,notes:'Gb3 Ab3 Bb3 Db4 Eb4 Gb4 Ab4 Bb4 Db5 Eb5 Gb5 Ab5'},
+  {id:'p5',t:'5th position (frets 5 to 8)',d:'Natural notes with your 1st finger at fret 5. (B on the G string needs fret 4, so it is left out here.)',lo:5,hi:8,notes:'A3 B3 C4 D4 E4 F4 G4 A4 C5 D5 E5 F5 G5 A5 B5 C6'},
+  {id:'p7',t:'7th position (frets 7 to 10)',d:'Natural notes with your 1st finger at fret 7, up to D above the staff.',lo:7,hi:10,notes:'B3 C4 D4 E4 F4 G4 A4 B4 C5 D5 E5 F5 G5 A5 B5 C6 D6'},
+  {id:'any',t:'Anywhere on frets 0 to 7',d:'Most notes now have two spots. Any correct string counts.',lo:0,hi:7,notes:'E3 F3 G3 A3 B3 C4 D4 E4 F4 G4 A4 B4 C5 D5 E5 F5 G5 A5 B5'}
+ ]};
+
+const $=id=>document.getElementById(id);
+const LET='CDEFGAB',PC=[0,2,4,5,7,9,11],SP=8; /* SP = half a staff space; staff index i = octave*7 + letter */
+const STR=CFG.strings,NS=STR.length,BASE=CFG.base; /* BASE = staff index of the clef's bottom line */
+const SN=k=>STR[k].lab+' string';
+const note=s=>{const l=LET.indexOf(s[0]),a=s.length>2?(s[1]==='#'?1:-1):0,o=+s.at(-1);
+  return{id:s,l,a,o,i:o*7+l,m:(o+1)*12+PC[l]+a,name:LET[l]+(a>0?'♯':a<0?'♭':'')}};
+/* every (string, fret) that plays written pitch m, frets lo..hi */
+const spotsOf=(m,lo,hi)=>STR.map((s,k)=>({k,f:m-s.m})).filter(p=>p.f>=lo&&p.f<=hi);
+const ord=n=>n+(['th','st','nd','rd'][n]||'th');
+function where(i){const d=i-BASE,mc=i===28?' (the middle C line)':'';
+  if(d>=0&&d<=8)return d%2?ord((d+1)/2)+' space':ord(d/2+1)+' line'+mc;
+  if(d===-1)return 'space below the staff';if(d===9)return 'space above the staff';
+  if(d<0){const n=d%2?(-d-1)/2:-d/2;return d%2?`hanging under ${n} ledger line${n>1?'s':''}`:`${ord(n)} ledger line below${mc}`}
+  const n=d%2?(d-9)/2:(d-8)/2;return d%2?`sitting on ${n} ledger line${n>1?'s':''} above`:`${ord(n)} ledger line above${mc}`}
+const fbSet=(el,k,html)=>{el.className=k?'fb alert mt-3 mb-0 alert-'+({good:'success',miss:'danger',info:'info'}[k]):'fb';if(html!=null)el.innerHTML=html};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const spotTxt=p=>`${SN(p.k)}, ${p.f?'fret '+p.f:'open'}`;
+const orJoin=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' or '+a.at(-1);
+
+/* saved state */
+let S={};try{S=JSON.parse(localStorage.getItem(CFG.key)||'{}')}catch(e){}
+S.sc=S.sc||{};S.n=S.n||{};if(S.snd==null)S.snd=true;S.lab=S.lab||{n:false,f:false,t:false,e:true};if(S.lab.e==null)S.lab.e=true;
+const save=()=>{try{localStorage.setItem(CFG.key,JSON.stringify(S))}catch(e){}};
+const sc=k=>S.sc[k]||(S.sc[k]={r:0,t:0,st:0,best:0});
+let LV;
+function setLevel(id){const L=CFG.levels.find(x=>x.id===id)||CFG.levels.find(x=>x.id===CFG.start);S.lv=L.id;
+  const N=L.notes.split(' ').map(note).map(n=>{const sp=spotsOf(n.m,L.lo,L.hi);return{...n,sp,p:sp.reduce((a,b)=>b.f<a.f?b:a)}}).sort((a,b)=>a.m-b.m);
+  LV={...L,N,minI:Math.min(...N.map(n=>n.i)),maxI:Math.max(...N.map(n=>n.i)),fn:Math.min(12,Math.max(5,L.hi+1))};save()}
+const okStr=(n,k)=>n.sp.some(p=>p.k===k);
+
+/* sound: a plucked string (bright sawtooth whose filter and volume die away); plays the real pitch, an octave below the written note */
+let AC=null;
+function play(m,dur=1.5,at=0){if(!S.snd)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+  const t=AC.currentTime+.02+at,f=440*2**((m+CFG.tr-69)/12),o=AC.createOscillator(),o2=AC.createOscillator(),fl=AC.createBiquadFilter(),g=AC.createGain(),g2=AC.createGain();
+  o.type='sawtooth';o.frequency.value=f;o2.type='triangle';o2.frequency.value=f;g2.gain.value=.6;
+  fl.type='lowpass';fl.Q.value=.8;fl.frequency.setValueAtTime(Math.min(9000,f*14),t);fl.frequency.exponentialRampToValueAtTime(Math.max(180,f*1.6),t+dur*.6);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.2,t+.006);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(fl);o2.connect(g2).connect(fl);fl.connect(g).connect(AC.destination);o.start(t);o2.start(t);o.stop(t+dur+.05);o2.stop(t+dur+.05)}catch(e){}}
+
+/* accidentals and clefs drawn as in Music Theory Basic Training; u = one staff space */
+function acc(a,x,y,c){const u=2*SP;c=c||'var(--ink)';
+  if(a===1)return `<g stroke="${c}" fill="none"><path d="M${x-2.5} ${y-1.15*u}V${y+1.3*u}M${x+2.5} ${y-1.3*u}V${y+1.15*u}" stroke-width="1.4"/><path d="M${x-6} ${y-.35*u+3}L${x+6} ${y-.35*u-3}M${x-6} ${y+.45*u+3}L${x+6} ${y+.45*u-3}" stroke-width="3.4"/></g>`;
+  return `<g stroke="${c}" fill="none"><path d="M${x-4} ${y-1.9*u}V${y+.55*u}" stroke-width="1.6"/><path d="M${x-4} ${y+.55*u}C${x+3} ${y+.1*u},${x+8} ${y-.15*u},${x+6} ${y-.45*u}C${x+4} ${y-.75*u},${x-1} ${y-.5*u},${x-4} ${y-.15*u}" stroke-width="2.6"/></g>`}
+let TREB=null;
+function measureTreble(){try{const g=document.createElement('canvas').getContext('2d');g.font="100px 'Noto Music'";const m=g.measureText('\u{1D11E}'),h=m.actualBoundingBoxAscent+m.actualBoundingBoxDescent;TREB=h>40&&h<400?{asc:m.actualBoundingBoxAscent,h,left:m.actualBoundingBoxLeft}:null}catch(e){TREB=null}}
+function clef(bot){const u=2*SP,P=(x,y)=>`${x.toFixed(1)} ${y.toFixed(1)}`;
+  if(CFG.clef==='bass'){const x=14,yF=bot-3*u;
+    return `<g fill="var(--ink)"><path d="M${P(x+.15*u,yF)}C${P(x+.15*u,yF-1.25*u)} ${P(x+2.45*u,yF-1.35*u)} ${P(x+2.45*u,yF+.1*u)}C${P(x+2.45*u,yF+1.5*u)} ${P(x+1.2*u,yF+2.45*u)} ${P(x-.1*u,yF+2.95*u)}C${P(x+.95*u,yF+2.2*u)} ${P(x+1.75*u,yF+1.3*u)} ${P(x+1.75*u,yF+.05*u)}C${P(x+1.75*u,yF-.85*u)} ${P(x+.65*u,yF-.9*u)} ${P(x+.45*u,yF-.3*u)}Z"/>
+      <circle cx="${x+.5*u}" cy="${yF+.02*u}" r="${.5*u}"/><circle cx="${x+2.95*u}" cy="${yF-.5*u}" r="${.17*u}"/><circle cx="${x+2.95*u}" cy="${yF+.5*u}" r="${.17*u}"/></g>`}
+  if(TREB){const k=7*u/TREB.h,top=bot-u-4.4*u;return `<text x="${(12+TREB.left*k).toFixed(1)}" y="${(top+TREB.asc*k).toFixed(1)}" font-size="${(100*k).toFixed(1)}" style="font-family:'Noto Music'" fill="var(--ink)">\u{1D11E}</text>`}
+  const c=12+1.25*u,y=bot-u;
+  return `<g fill="none" stroke="var(--ink)" stroke-linecap="round"><path stroke-width="${.2*u}" d="M${P(c+.15*u,y+.35*u)}C${P(c-.5*u,y+.3*u)} ${P(c-.45*u,y-.6*u)} ${P(c+.2*u,y-.65*u)}C${P(c+1.15*u,y-.6*u)} ${P(c+1.2*u,y+.95*u)} ${P(c+.1*u,y+.98*u)}C${P(c-1.15*u,y+1*u)} ${P(c-1.25*u,y-.55*u)} ${P(c-.35*u,y-1.4*u)}C${P(c+.5*u,y-2.15*u)} ${P(c+.95*u,y-2.9*u)} ${P(c+.62*u,y-3.85*u)}C${P(c+.42*u,y-4.45*u)} ${P(c-.25*u,y-4.05*u)} ${P(c-.2*u,y-3*u)}L${P(c+.38*u,y+2*u)}C${P(c+.48*u,y+2.75*u)} ${P(c-.35*u,y+2.95*u)} ${P(c-.55*u,y+2.35*u)}"/></g><circle cx="${c-.38*u}" cy="${y+2.25*u}" r="${.3*u}" fill="var(--ink)"/>`}
+const COL={you:'var(--sel)',okc:'var(--ok)',badc:'var(--bad)',tgt:'var(--goldd)'};
+
+/* engraved staff, sized to the level's range so it doesn't jump between questions.
+   o: {notes:[{...note, cls}], cur, groups, names, fing (fret numbers above), tab, hit, bars, end, time, W} */
+function staff(svg,o){
+  const W=o.W||+svg.viewBox.baseVal.width,y=i=>bot-(i-BASE)*SP,mid=BASE+4;
+  const bot=Math.max(118,34+(LV.maxI-BASE)*SP+(o.fing?20:0));
+  let cur=Math.max(bot+18,bot+(BASE-LV.minI)*SP+14);
+  const namesY=o.names?(cur+=20):0;if(o.names)cur+=4;
+  const tabTop=o.tab?cur+16:0;if(o.tab)cur=tabTop+(NS-1)*13+8;
+  const gY=o.groups?cur+10:0;if(o.groups)cur=gY+26;
+  const H=Math.max(o.minH||0,cur+6);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  let h='',x=68;
+  if(o.time){h+=`<text class="ts" x="${x+12}" y="${bot-37}" text-anchor="middle">4</text><text class="ts" x="${x+12}" y="${bot-5}" text-anchor="middle">4</text>`;x+=30}
+  const N=o.notes,x0=Math.max(x+30,92),pos=[];let u=0;
+  const stem=n=>{const ny=y(n.i),up=n.i<mid;return up?{up,x:7.4,y1:ny-1.5,y2:Math.min(ny-56,y(mid))}:{up,x:-7.4,y1:ny+1.5,y2:Math.max(ny+56,y(mid))}};
+  N.forEach((n,k)=>{if(o.groups&&k&&n.p.k!==N[k-1].p.k)u+=.7;if((o.bars||[]).includes(k-1))u+=.45;pos.push(u);u+=1});
+  const fy=Math.min(bot-80,...N.map(n=>{const st=stem(n);return Math.min(y(n.i)-20,st.up?st.y2-10:bot-80)}));
+  const dx=(W-(o.end?30:20)-x0)/Math.max(u,1),X=k=>N.length===1?Math.max(x0+40,W*.6):x0+dx*(pos[k]+.5);
+  if(o.cur!=null&&N[o.cur]){const cy=y(N[o.cur].i),st=stem(N[o.cur]),t0=Math.min(bot-96,cy-26,st.y2-10),t1=Math.max(bot+24,cy+18,st.y2+10);h+=`<rect class="cur" x="${X(o.cur)-dx*.42}" y="${t0}" width="${dx*.84}" height="${t1-t0}" rx="10"/>`}
+  for(let k=0;k<5;k++)h+=`<line class="ln" x1="6" x2="${W-6}" y1="${bot-k*2*SP}" y2="${bot-k*2*SP}"/>`;
+  h+=clef(bot);
+  (o.bars||[]).forEach(k=>{const bx=(X(k)+X(k+1))/2;h+=`<line class="bar" x1="${bx}" x2="${bx}" y1="${bot-64}" y2="${bot}"/>`});
+  if(o.end)h+=`<line class="bar" x1="${W-13}" x2="${W-13}" y1="${bot-64}" y2="${bot}"/><line x1="${W-8}" x2="${W-8}" y1="${bot-64}" y2="${bot}" stroke="var(--ink)" stroke-width="5"/>`;
+  if(o.tab){for(let s=0;s<NS;s++)h+=`<line class="tl" x1="6" x2="${W-6}" y1="${tabTop+s*13}" y2="${tabTop+s*13}"/>`;
+    const tm=tabTop+(NS-1)*6.5;['T','A','B'].forEach((c,j)=>h+=`<text class="tabl" x="22" y="${tm-13+j*13+4.5}" text-anchor="middle">${c}</text>`)}
+  N.forEach((n,k)=>{const nx=X(k),ny=y(n.i),d=n.i-BASE,c=COL[n.cls]||'var(--ink)';
+    for(let L=-2;L>=d;L-=2)h+=`<line class="ln" x1="${nx-15}" x2="${nx+15}" y1="${y(BASE+L)}" y2="${y(BASE+L)}"/>`;
+    for(let L=10;L<=d;L+=2)h+=`<line class="ln" x1="${nx-15}" x2="${nx+15}" y1="${y(BASE+L)}" y2="${y(BASE+L)}"/>`;
+    if(n.a)h+=acc(n.a,nx-24,ny,c);
+    const st=stem(n);h+=`<ellipse cx="${nx}" cy="${ny}" rx="8.6" ry="6.2" transform="rotate(-20 ${nx} ${ny})" fill="${c}"/><line x1="${nx+st.x}" x2="${nx+st.x}" y1="${st.y1}" y2="${st.y2}" stroke="${c}" stroke-width="1.7"/>`;
+    if(o.fing)h+=`<text class="fnum" x="${nx}" y="${fy}" text-anchor="middle">${n.p.f}</text>`;
+    if(o.names)h+=`<text class="nname" x="${nx}" y="${namesY}" text-anchor="middle">${n.name}</text>`;
+    if(o.tab){const ty=tabTop+(NS-1-n.p.k)*13,t=String(n.p.f),w=t.length*8+6;h+=`<rect class="tbg" x="${nx-w/2}" y="${ty-7}" width="${w}" height="14"/><text class="tabn" x="${nx}" y="${ty+4.5}" text-anchor="middle">${t}</text>`}
+    if(o.hit)h+=`<rect class="hit" data-k="${k}" x="${nx-dx/2}" y="0" width="${dx}" height="${o.groups?gY-4:H}" fill="transparent" tabindex="0" role="button" aria-label="${n.name}, ${spotTxt(n.p)}"/>`;
+  });
+  if(o.groups){let s=0;for(let k=1;k<=N.length;k++)if(k===N.length||N[k].p.k!==N[k-1].p.k){const a=X(s)-14,b=X(k-1)+14;
+    h+=`<line class="gl" x1="${a}" x2="${b}" y1="${gY}" y2="${gY}"/><text class="glab" x="${(a+b)/2}" y="${gY+18}" text-anchor="middle">${STR[N[s].p.k].lab}</text>`;s=k}}
+  svg.innerHTML=h;
+}
+
+/* fretboard: nut on the left, highest string on top (as in TAB). o: {tgt, dots, hit, all, fn} */
+const FW=44,NUT=68,GAP=NS>4?28:36,Y0=50,FX=f=>f===0?40:NUT+(f-.5)*FW,FY=k=>Y0+(NS-1-k)*GAP;
+function board(svg,o){
+  const fn=o.fn||LV.fn,W=NUT+fn*FW+8,H=Y0+(NS-1)*GAP+30,t=o.tgt;let h='';
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.minWidth=W>440?Math.round(W*.78)+'px':'';svg.style.maxWidth=Math.round(W*1.3)+'px';
+  h+=`<text class="fn" x="${FX(0)}" y="18" text-anchor="middle">Open</text>`;
+  for(let f=1;f<=fn;f++)h+=`<text class="fn" x="${FX(f)}" y="18" text-anchor="middle">${f}</text>`;
+  h+=`<rect class="bd" x="${NUT}" y="${Y0-18}" width="${W-NUT-4}" height="${(NS-1)*GAP+36}" rx="4"/>`;
+  if(LV.lo>0)h+=`<rect class="win" x="${NUT+(LV.lo-1)*FW}" y="${Y0-18}" width="${(Math.min(LV.hi,fn)-LV.lo+1)*FW}" height="${(NS-1)*GAP+36}"/>`;
+  const my=Y0+(NS-1)*GAP/2;[3,5,7,9].filter(f=>f<=fn).forEach(f=>h+=`<circle class="inl" cx="${FX(f)}" cy="${my}" r="6"/>`);
+  if(fn>=12)h+=`<circle class="inl" cx="${FX(12)}" cy="${my-GAP}" r="6"/><circle class="inl" cx="${FX(12)}" cy="${my+GAP}" r="6"/>`;
+  for(let f=1;f<=fn;f++)h+=`<line class="fw" x1="${NUT+f*FW}" x2="${NUT+f*FW}" y1="${Y0-18}" y2="${Y0+(NS-1)*GAP+18}"/>`;
+  h+=`<line class="nut" x1="${NUT}" x2="${NUT}" y1="${Y0-18}" y2="${Y0+(NS-1)*GAP+18}"/>`;
+  for(let k=0;k<NS;k++){const on=t&&okStr(t,k);h+=`<line class="str${on?' on':''}" x1="22" x2="${W-4}" y1="${FY(k)}" y2="${FY(k)}" stroke-width="${(on?1.2:0)+1+(NS-1-k)*(NS>4?.45:.7)}"/><text class="sn${on?' on':''}" x="6" y="${FY(k)+5}">${STR[k].n}</text>`}
+  const D=new Map();
+  if(o.dots)LV.N.forEach((n,k)=>n.sp.forEach(p=>{if(p.f<=fn)D.set(p.k+':'+p.f,{n,k,p,c:''})}));
+  if(t){if(o.all)spotsOf(t.m,0,fn).forEach(p=>{if(!okStr(t,p.k)||!t.sp.some(q=>q.k===p.k&&q.f===p.f))D.set(p.k+':'+p.f,{n:t,k:LV.N.indexOf(t),p,c:'x'})});
+    t.sp.forEach(p=>{if(p.f<=fn)D.set(p.k+':'+p.f,{n:t,k:LV.N.indexOf(t),p,c:'t'})})}
+  D.forEach(({n,k,p,c})=>{const cx=FX(p.f),cy=FY(p.k),hit=o.hit&&k>=0;
+    h+=`<g${hit?` class="hit" data-k="${k}" tabindex="0" role="button" aria-label="${n.name}, ${spotTxt(p)}"`:''}><circle class="d${c?' '+c:''}" cx="${cx}" cy="${cy}" r="${c==='t'?15:13}"/><text class="dl${c?' '+c:''}" x="${cx}" y="${cy+4.5}" text-anchor="middle">${n.name}</text></g>`});
+  svg.innerHTML=h;
+}
+const capText=n=>`<b>${n.name}</b> (${where(n.i)}): ${orJoin(n.sp.map(p=>`<b>${spotTxt(p)}</b>`))}.`;
+const otherSpots=n=>{const o=spotsOf(n.m,0,12).filter(p=>!n.sp.some(q=>q.k===p.k));return o.length?` Up the neck it's also on the ${orJoin(o.map(spotTxt))}.`:''};
+
+/* string cheat sheet rows for the current level */
+function refRows(){return STR.map((s,k)=>{const ns=LV.N.filter(n=>n.sp.some(p=>p.k===k));if(!ns.length)return '';
+  return `<tr><td>${SN(k)}</td><td>${ns.map(n=>`${n.name}&nbsp;<small class="text-body-secondary">(${n.sp.find(p=>p.k===k).f})</small>`).join(' ')}</td></tr>`}).reverse().join('')}
+const posTip=()=>LV.lo>0?`In ${ord(LV.lo)} position, your 1st finger covers fret ${LV.lo}, 2nd fret ${LV.lo+1}, 3rd fret ${LV.lo+2} and 4th fret ${LV.lo+3}: one finger per fret.`:LV.hi===0?'Open strings: the answer is always fret 0.':LV.hi>4?'Most notes here can be played in more than one spot. Any correct spot counts.':'In open position, fret 1 is your 1st finger, fret 2 your 2nd, fret 3 your 3rd'+(LV.hi>3?' and fret 4 your 4th.':'.');
+
+/* scores and notes to practice */
+function drawScore(k){const s=sc(k);$(k+'-score').innerHTML=`<span><b>${s.r}/${s.t}</b>correct</span><span><b>${s.st}</b>streak</span><span><b>${s.best}</b>best</span>`}
+function score(k,right,n){const s=sc(k);s.t++;if(right){s.r++;s.st++;s.best=Math.max(s.best,s.st)}else s.st=0;
+  const q=S.n[n.id]||(S.n[n.id]={r:0,t:0});q.t++;if(right)q.r++;save();drawScore(k);drawTrouble()}
+function drawTrouble(){const L=LV.N.map(n=>({n,q:S.n[n.id]})).filter(x=>x.q&&x.q.t>x.q.r).sort((a,b)=>(b.q.t-b.q.r)/b.q.t-(a.q.t-a.q.r)/a.q.t).slice(0,6);
+  const h=L.length?L.map(x=>`<span>${x.n.name}<small>${SN(x.n.p.k)} · ${x.q.r}/${x.q.t}</small></span>`).join(''):'<span class="empty">Nothing yet. Missed notes show up here and come up more often.</span>';
+  ['ws','sf','rl'].forEach(k=>$(k+'-tr').innerHTML=h)}
+function pick(prev){const N=LV.N.length>1?LV.N.filter(n=>n.id!==prev):LV.N,w=N.map(n=>{const q=S.n[n.id];return 1+(q?3*(q.t-q.r)/(q.t+1):0)});
+  let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let k=0;k<N.length;k++){r-=w[k];if(r<=0)return N[k]}return N.at(-1)}
+
+/* answer buttons: strings shown lowest to highest, as numbered by players (6th ... 1st) */
+const strBtns=id=>{$(id).style.setProperty('--n',NS);$(id).innerHTML=STR.map((s,k)=>`<button type="button" class="btn btn-outline-secondary" data-s="${k}" aria-label="${SN(k)}">${s.n}<small>${ord(NS-k)}</small></button>`).join('')};
+const fretList=()=>{const a=[];for(let f=LV.lo;f<=LV.hi;f++)a.push(f);return a};
+const finBtns=()=>{const F=fretList();$('sf-fin').style.setProperty('--n',Math.max(4,F.length));$('sf-fin').innerHTML=F.map(f=>`<button type="button" class="btn btn-outline-secondary" data-f="${f}">${f}<small>${f?'fret':'open'}</small></button>`).join('')};
+const clearBtns=(id,dis)=>$(id).querySelectorAll('.btn').forEach(b=>{b.classList.remove('ok','bad');b.disabled=!!dis});
+const mark=(id,attr,chosen,isRight)=>$(id).querySelectorAll('.btn').forEach(b=>{const v=+b.dataset[attr];b.disabled=true;if(isRight(v))b.classList.add('ok');else if(v===chosen)b.classList.add('bad')});
+['ws-str','sf-str','rl-str'].forEach(strBtns);
+const keyHint=(fret)=>`Keyboard: ${CFG.keysTxt} for the string${fret?', then the fret number':''}.`;
+['ws','rl'].forEach(k=>$(k+'-keys').textContent=keyHint(false));$('sf-keys').textContent=keyHint(true);
+
+/* ---------- Fretboard Map ---------- */
+let mapSel=0,timers=[];
+const stopTimers=()=>{timers.forEach(clearTimeout);timers=[]};
+function drawMap(){const N=LV.N,W=Math.round(130+N.length*44+(new Set(N.map(n=>n.p.k)).size-1)*30),sv=$('map-staff');mapSel=Math.min(mapSel,N.length-1);
+  sv.style.minWidth=Math.round(W*.85)+'px';
+  staff(sv,{W,notes:N.map((n,k)=>({...n,cls:k===mapSel?'tgt':''})),cur:mapSel,groups:true,names:S.lab.n,fing:S.lab.f,tab:S.lab.t,hit:true});
+  sv.style.maxHeight=Math.round(+sv.viewBox.baseVal.height*1.25)+'px';
+  const n=N[mapSel];board($('map-board'),{tgt:n,dots:true,hit:true,all:S.lab.e,fn:12});
+  $('map-det').innerHTML=`<span class="big">${n.name}</span><span class="sub">${orJoin(n.sp.map(spotTxt))}</span>`;
+  $('map-cap').innerHTML=capText(n)+(S.lab.e?otherSpots(n):'');
+  $('map-tip').innerHTML=CFG.howTo+' '+posTip();
+  $('map-ref').innerHTML=refRows();
+  [['lab-n','n'],['lab-f','f'],['lab-t','t'],['lab-e','e']].forEach(([id,k])=>{$(id).classList.toggle('active',!!S.lab[k]);$(id).setAttribute('aria-pressed',!!S.lab[k])})}
+function mapPick(k,snd=true){stopTimers();mapSel=k;drawMap();if(snd)play(LV.N[k].m)}
+function hitDel(svg,fn){svg.addEventListener('click',e=>{const t=e.target.closest('[data-k]');if(t)fn(+t.dataset.k)});
+  svg.addEventListener('keydown',e=>{const t=e.target.closest('[data-k]');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();fn(+t.dataset.k);requestAnimationFrame(()=>svg.querySelector(`[data-k="${t.dataset.k}"]`)?.focus())}})}
+hitDel($('map-staff'),mapPick);hitDel($('map-board'),mapPick);
+[['lab-n','n'],['lab-f','f'],['lab-t','t'],['lab-e','e']].forEach(([id,k])=>$(id).onclick=()=>{S.lab[k]=!S.lab[k];save();drawMap()});
+$('map-play').onclick=()=>{stopTimers();LV.N.forEach((n,k)=>{play(n.m,.9,k*.5);timers.push(setTimeout(()=>{mapSel=k;drawMap()},k*500+20))})};
+
+/* ---------- Which String? ---------- */
+const WS={n:null,done:false};
+function wsNew(){WS.n=pick(WS.n&&WS.n.id);WS.done=false;clearBtns('ws-str');fbSet($('ws-fb'));wsDraw()}
+function wsDraw(){const n=WS.n;staff($('ws-staff'),{W:400,notes:[{...n,cls:WS.done?(WS.right?'okc':'badc'):''}]});
+  board($('ws-board'),{tgt:WS.done?n:null,dots:WS.done});$('ws-cap').innerHTML=WS.done?capText(n):'Answer to see where this note is played.'}
+function wsAns(s){if(WS.done)return;const n=WS.n,r=okStr(n,s);WS.done=true;WS.right=r;mark('ws-str','s',s,v=>okStr(n,v));score('ws',r,n);play(n.m);
+  const alt=n.sp.length>1?` (it's also on the ${orJoin(n.sp.filter(p=>p.k!==s).map(spotTxt))})`:'';
+  fbSet($('ws-fb'),r?'good':'miss',r?`<b>Yes!</b> ${n.name} is on the ${spotTxt(n.sp.find(p=>p.k===s))}${alt}.`:`<b>Not quite.</b> In this level ${n.name} is on the <b>${orJoin(n.sp.map(spotTxt))}</b>.`);
+  wsDraw();if(r){const cur=n;setTimeout(()=>{if(WS.n===cur&&view==='which-string')wsNew()},1500)}}
+$('ws-str').onclick=e=>{const b=e.target.closest('[data-s]');if(b)wsAns(+b.dataset.s)};
+$('ws-next').onclick=wsNew;$('ws-hear').onclick=()=>play(WS.n.m);
+
+/* ---------- String & Fret ---------- */
+const SF={n:null,stage:0,rs:false,k:0};
+function sfNew(){SF.n=pick(SF.n&&SF.n.id);SF.stage=0;clearBtns('sf-str');clearBtns('sf-fin',true);fbSet($('sf-fb'));sfDraw()}
+function sfDraw(){const n=SF.n,done=SF.stage===2;staff($('sf-staff'),{W:400,notes:[{...n,cls:done?(SF.right?'okc':'badc'):''}]});
+  board($('sf-board'),{tgt:done?n:null,dots:done});$('sf-cap').innerHTML=done?capText(n):'Answer both parts to see where this note is played.';
+  $('sf-tip').textContent=posTip()}
+function sfStr(s){if(SF.stage!==0)return;const n=SF.n;SF.rs=okStr(n,s);SF.k=SF.rs?s:n.p.k;SF.stage=1;mark('sf-str','s',s,v=>SF.rs?v===s:v===n.p.k);clearBtns('sf-fin');
+  fbSet($('sf-fb'),'info',SF.rs?`<b>Right string: ${SN(s)}.</b> Now, which fret?`:`<b>It's on the ${SN(SF.k)}.</b> Now, which fret on that string?`);
+  $('sf-fin').querySelector('.btn').focus({preventScroll:true})}
+function sfFin(f){if(SF.stage!==1)return;const n=SF.n,want=n.m-STR[SF.k].m,rf=f===want,r=SF.rs&&rf;if(!$('sf-fin').querySelector(`[data-f="${f}"]`))return;SF.stage=2;SF.right=r;mark('sf-fin','f',f,v=>v===want);score('sf',r,n);play(n.m);
+  const what=`${n.name} is on the ${orJoin(n.sp.map(spotTxt))}.`;
+  fbSet($('sf-fb'),r?'good':'miss',r?`<b>Both right!</b> ${what}`:`<b>${SF.rs?'Right string, wrong fret.':rf?'Right fret, wrong string.':'Not quite.'}</b> ${what}`);
+  sfDraw();if(r){const cur=n;setTimeout(()=>{if(SF.n===cur&&view==='string-fret')sfNew()},1700)}}
+$('sf-str').onclick=e=>{const b=e.target.closest('[data-s]');if(b)sfStr(+b.dataset.s)};
+$('sf-fin').onclick=e=>{const b=e.target.closest('[data-f]');if(b)sfFin(+b.dataset.f)};
+$('sf-next').onclick=sfNew;$('sf-hear').onclick=()=>play(SF.n.m);
+
+/* ---------- Read a Line ---------- */
+const RL={line:[],k:0,res:[],busy:false,len:8};
+function mkLine(len){const N=LV.N,L=[];let k=Math.floor(Math.random()*N.length);
+  for(let j=0;j<len;j++){if(j){let st,g=0;do{const r=Math.random(),sg=Math.random()<.5?-1:1;st=r<.6?sg:r<.85?2*sg:Math.floor(Math.random()*7)-3;g++}while(g<50&&(k+st<0||k+st>=N.length||(N.length>2&&st===0)));if(k+st>=0&&k+st<N.length)k+=st}L.push(N[k])}return L}
+function rlNew(){const w=$('rl-staff').clientWidth||document.documentElement.clientWidth;RL.len=w&&w<480?4:8;RL.line=mkLine(RL.len);RL.k=0;RL.res=[];RL.busy=false;clearBtns('rl-str');fbSet($('rl-fb'));rlDraw()}
+function rlDraw(){const done=RL.k>=RL.len,sv=$('rl-staff'),w=RL.len<8?400:520;
+  staff(sv,{W:w,notes:RL.line.map((n,k)=>({...n,cls:RL.res[k]==null?'':RL.res[k]?'okc':'badc'})),cur:done?null:RL.k,bars:RL.len>4?[3]:[],end:true,time:true});
+  const last=RL.res.length?RL.line[RL.res.length-1]:null;board($('rl-board'),{tgt:last,dots:!!last});
+  $('rl-cap').innerHTML=last?capText(last):'Answer the first note to see it on the fretboard.'}
+function rlAns(s){if(RL.busy||RL.k>=RL.len)return;const n=RL.line[RL.k],r=okStr(n,s);RL.busy=true;RL.res.push(r);mark('rl-str','s',s,v=>okStr(n,v));score('rl',r,n);play(n.m,1);rlDraw();
+  setTimeout(()=>{RL.k++;RL.busy=false;clearBtns('rl-str',RL.k>=RL.len);rlDraw();
+    if(RL.k>=RL.len){const c=RL.res.filter(Boolean).length,n=RL.len;fbSet($('rl-fb'),c===n?'good':c>=n*.75?'info':'miss',`<b>${c} of ${n}.</b> ${c===n?'A perfect line!':c>=n*.75?'Nice reading. Check the red notes, then try a new line.':'Look at the red notes and the fretboard, then try a new line.'}`);$('rl-next').focus({preventScroll:true})}},r?350:1100)}
+$('rl-str').onclick=e=>{const b=e.target.closest('[data-s]');if(b)rlAns(+b.dataset.s)};
+$('rl-next').onclick=rlNew;$('rl-hear').onclick=()=>RL.line.forEach((n,k)=>play(n.m,.9,k*.5));
+
+/* ---------- level, sound, reset ---------- */
+$('lvl').innerHTML=CFG.levels.map((L,k)=>`<option value="${L.id}">Level ${k+1} · ${esc(L.t)}</option>`).join('');
+function applyLevel(){$('lvl').value=S.lv;$('lvl-desc').textContent=LV.d;document.querySelectorAll('.refb').forEach(t=>t.innerHTML=refRows());
+  finBtns();mapSel=0;drawMap();wsNew();sfNew();rlNew();drawTrouble();['ws','sf','rl'].forEach(drawScore)}
+$('lvl').onchange=e=>{stopTimers();setLevel(e.target.value);applyLevel()};
+const sndPaint=()=>{$('snd').innerHTML=`<i class="fa-duotone fa-light fa-${S.snd?'volume':'volume-xmark'} fa-fw ico" aria-hidden="true"></i>${S.snd?'Sound on':'Sound off'}`;$('snd').setAttribute('aria-pressed',S.snd)};
+$('snd').onclick=()=>{S.snd=!S.snd;save();sndPaint()};
+$('reset-go').onclick=()=>{S.sc={};S.n={};save();['ws','sf','rl'].forEach(drawScore);drawTrouble();
+  window.bootstrap?.Modal.getInstance($('reset-modal'))?.hide();$('reset-done').textContent='Scores cleared.';setTimeout(()=>$('reset-done').textContent='',3000)};
+
+/* ---------- keyboard: string numbers (1 = highest) or letters, then fret numbers ---------- */
+const keyStr=k=>{if(/^[1-9]$/.test(k)&&+k<=NS)return NS-+k;const L=CFG.letterKeys[k];return L==null?-1:L};
+const keyFret=k=>{if(!/^[0-9]$/.test(k))return -1;const F=fretList();let f=+k;if(!F.includes(f)&&F.includes(f+10))f+=10;return F.includes(f)?f:-1};
+document.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||e.target.closest('select,input,textarea,.modal'))return;
+  const k=e.key.length===1?e.key.toUpperCase():'';if(!k)return;let used=true;
+  if(view==='which-string'&&keyStr(k)>=0)wsAns(keyStr(k));
+  else if(view==='string-fret'&&SF.stage===0&&keyStr(k)>=0)sfStr(keyStr(k));
+  else if(view==='string-fret'&&SF.stage===1&&keyFret(k)>=0)sfFin(keyFret(k));
+  else if(view==='read-line'&&keyStr(k)>=0)rlAns(keyStr(k));
+  else used=false;if(used)e.preventDefault()});
+
+/* ---------- routing (hash tabs in a Bootstrap navbar) ---------- */
+const VIEWS=['map','which-string','string-fret','read-line'];let view='map';
+function route(){const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'map';stopTimers();
+  VIEWS.forEach(v=>$('v-'+v).classList.toggle('on',v===view));
+  document.querySelectorAll('.ks-nav .nav-link').forEach(a=>{const on=a.getAttribute('href')==='#'+view;a.classList.toggle('active',on);if(on){a.setAttribute('aria-current','page');$('nav-cur').textContent=a.textContent}else a.removeAttribute('aria-current')});
+  const c=$('nav-links');if(c.classList.contains('show')&&window.bootstrap)bootstrap.Collapse.getOrCreateInstance(c,{toggle:false}).hide();
+  if(view==='read-line')rlDraw()}
+window.addEventListener('hashchange',route);
+
+const redrawAll=()=>{drawMap();wsDraw();sfDraw();rlDraw()};
+const rlRO=new ResizeObserver(()=>{if(RL.line.length)rlDraw()});rlRO.observe($('rl-staff'));
+/* mark the page once the Font Awesome kit has drawn icons, so icon spacing only appears with real icons */
+const faOn=()=>{if(document.querySelector('svg.svg-inline--fa')||[...document.querySelectorAll('i.ico')].some(i=>i.getBoundingClientRect().width>0))document.documentElement.classList.add('fa-on')};
+window.addEventListener('load',()=>{faOn();setTimeout(faOn,1500);setTimeout(faOn,4000)});
+measureTreble();setLevel(S.lv);sndPaint();applyLevel();route();
+try{document.fonts.load("100px 'Noto Music'",'\u{1D11E}').then(()=>{measureTreble();redrawAll()})}catch(e){}
+}
+</script>
+</body>
+</html>
