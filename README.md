@@ -13,7 +13,7 @@ Note-reading practice for beginning guitarists: read a note on the treble staff,
   - *Jazz voicings*: 16 movable voicings (root on the 5th or 6th string) in any key, from Brian Rabuse's *Basic Chord Voicings for Guitar*.
   - *CAGED*: a five-step walkthrough of the CAGED system on an interactive 15-fret fretboard in any key, plus a Name the Shape quiz.
 
-**Levels**: open strings; high E and B; adding G; low E, A and D; all six strings; sharps; flats; 5th position; 7th position; anywhere on frets 0–7 (any correct spot counts).
+**Levels**: open strings; high E and B; adding G; low E, A and D; all six strings; sharps; flats; 5th position; 7th position; anywhere on frets 0–7; natural notes to the 12th fret; all notes to the 12th fret (sharps and flats written both ways). On the multi-spot levels any correct string counts.
 
 A single self-contained `index.html` (Bootstrap 5.3, Google Fonts and a Font Awesome kit), served with GitHub Pages. Scores are saved in each browser's local storage.
 

@@ -421,7 +421,9 @@ const CFG={
   {id:'flat',t:'Flats in open position',d:'A flat is one fret lower than the natural note. Frets 0 to 4.',lo:0,hi:4,notes:'Gb3 Ab3 Bb3 Db4 Eb4 Gb4 Ab4 Bb4 Db5 Eb5 Gb5 Ab5'},
   {id:'p5',t:'5th position (frets 5 to 8)',d:'Natural notes with your 1st finger at fret 5. (B on the G string needs fret 4, so it is left out here.)',lo:5,hi:8,notes:'A3 B3 C4 D4 E4 F4 G4 A4 C5 D5 E5 F5 G5 A5 B5 C6'},
   {id:'p7',t:'7th position (frets 7 to 10)',d:'Natural notes with your 1st finger at fret 7, up to D above the staff.',lo:7,hi:10,notes:'B3 C4 D4 E4 F4 G4 A4 B4 C5 D5 E5 F5 G5 A5 B5 C6 D6'},
-  {id:'any',t:'Anywhere on frets 0 to 7',d:'Most notes now have two spots. Any correct string counts.',lo:0,hi:7,notes:'E3 F3 G3 A3 B3 C4 D4 E4 F4 G4 A4 B4 C5 D5 E5 F5 G5 A5 B5'}
+  {id:'any',t:'Anywhere on frets 0 to 7',d:'Most notes now have two spots. Any correct string counts.',lo:0,hi:7,notes:'E3 F3 G3 A3 B3 C4 D4 E4 F4 G4 A4 B4 C5 D5 E5 F5 G5 A5 B5'},
+  {id:'nat12',t:'Natural notes to the 12th fret',d:'Every A B C D E F G from the open strings up to fret 12. Most notes have two or three spots: any correct string counts.',lo:0,hi:12,notes:'E3 F3 G3 A3 B3 C4 D4 E4 F4 G4 A4 B4 C5 D5 E5 F5 G5 A5 B5 C6 D6 E6'},
+  {id:'all12',t:'All notes to the 12th fret',d:'Every note up to fret 12, with sharps and flats written both ways (F♯ and G♭). Any correct string counts.',lo:0,hi:12,notes:'E3 F3 F#3 Gb3 G3 G#3 Ab3 A3 A#3 Bb3 B3 C4 C#4 Db4 D4 D#4 Eb4 E4 F4 F#4 Gb4 G4 G#4 Ab4 A4 A#4 Bb4 B4 C5 C#5 Db5 D5 D#5 Eb5 E5 F5 F#5 Gb5 G5 G#5 Ab5 A5 A#5 Bb5 B5 C6 C#6 Db6 D6 D#6 Eb6 E6'}
  ]};
 
 const $=id=>document.getElementById(id);
@@ -454,6 +456,8 @@ function setLevel(id){const L=CFG.levels.find(x=>x.id===id)||CFG.levels.find(x=>
   const N=L.notes.split(' ').map(note).map(n=>{const sp=spotsOf(n.m,L.lo,L.hi);return{...n,sp,p:sp.reduce((a,b)=>b.f<a.f?b:a)}}).sort((a,b)=>a.m-b.m);
   LV={...L,N,minI:Math.min(...N.map(n=>n.i)),maxI:Math.max(...N.map(n=>n.i)),fn:Math.min(12,Math.max(5,L.hi+1))};save()}
 const okStr=(n,k)=>n.sp.some(p=>p.k===k);
+/* on the whole-neck levels the quiz fretboards show only the answer, not every note */
+const bigLevel=()=>LV.hi>=12;
 
 /* sound: a plucked string (bright sawtooth whose filter and volume die away); plays the real pitch, an octave below the written note */
 let AC=null;
@@ -561,7 +565,7 @@ function pick(prev){const N=LV.N.length>1?LV.N.filter(n=>n.id!==prev):LV.N,w=N.m
 /* answer buttons: strings shown lowest to highest, as numbered by players (6th ... 1st) */
 const strBtns=id=>{$(id).style.setProperty('--n',NS);$(id).innerHTML=STR.map((s,k)=>`<button type="button" class="btn btn-outline-secondary" data-s="${k}" aria-label="${SN(k)}">${s.n}<small>${ord(NS-k)}<span class="sw"> string</span></small></button>`).join('')};
 const fretList=()=>{const a=[];for(let f=LV.lo;f<=LV.hi;f++)a.push(f);return a};
-const finBtns=()=>{const F=fretList();$('sf-fin').style.setProperty('--n',Math.max(4,F.length));$('sf-fin').innerHTML=F.map(f=>`<button type="button" class="btn btn-outline-secondary" data-f="${f}">${f}<small>${f?'fret':'open'}</small></button>`).join('')};
+const finBtns=()=>{const F=fretList();$('sf-fin').style.setProperty('--n',F.length>8?7:Math.max(4,F.length));$('sf-fin').innerHTML=F.map(f=>`<button type="button" class="btn btn-outline-secondary" data-f="${f}">${f}<small>${f?'fret':'open'}</small></button>`).join('')};
 const clearBtns=(id,dis)=>$(id).querySelectorAll('.btn').forEach(b=>{b.classList.remove('ok','bad');b.disabled=!!dis});
 const mark=(id,attr,chosen,isRight)=>$(id).querySelectorAll('.btn').forEach(b=>{const v=+b.dataset[attr];b.disabled=true;if(isRight(v))b.classList.add('ok');else if(v===chosen)b.classList.add('bad')});
 ['ws-str','sf-str','rl-str'].forEach(strBtns);
@@ -592,7 +596,7 @@ $('map-play').onclick=()=>{stopTimers();LV.N.forEach((n,k)=>{play(n.m,.9,k*.5);t
 const WS={n:null,done:false};
 function wsNew(){WS.n=pick(WS.n&&WS.n.id);WS.done=false;clearBtns('ws-str');fbSet($('ws-fb'));wsDraw()}
 function wsDraw(){const n=WS.n;staff($('ws-staff'),{W:400,notes:[{...n,cls:WS.done?(WS.right?'okc':'badc'):''}]});
-  board($('ws-board'),{tgt:WS.done?n:null,dots:WS.done});$('ws-cap').innerHTML=WS.done?capText(n):'Answer to see where this note is played.'}
+  board($('ws-board'),{tgt:WS.done?n:null,dots:WS.done&&!bigLevel()});$('ws-cap').innerHTML=WS.done?capText(n):'Answer to see where this note is played.'}
 function wsAns(s){if(WS.done)return;const n=WS.n,r=okStr(n,s);WS.done=true;WS.right=r;mark('ws-str','s',s,v=>okStr(n,v));score('ws',r,n);play(n.m);
   const alt=n.sp.length>1?` (it's also on the ${orJoin(n.sp.filter(p=>p.k!==s).map(spotTxt))})`:'';
   fbSet($('ws-fb'),r?'good':'miss',r?`<b>Yes!</b> ${n.name} is on the ${spotTxt(n.sp.find(p=>p.k===s))}${alt}.`:`<b>Not quite.</b> In this level ${n.name} is on the <b>${orJoin(n.sp.map(spotTxt))}</b>.`);
@@ -604,7 +608,7 @@ $('ws-next').onclick=wsNew;$('ws-hear').onclick=()=>play(WS.n.m);
 const SF={n:null,stage:0,rs:false,k:0};
 function sfNew(){SF.n=pick(SF.n&&SF.n.id);SF.stage=0;clearBtns('sf-str');clearBtns('sf-fin',true);fbSet($('sf-fb'));sfDraw()}
 function sfDraw(){const n=SF.n,done=SF.stage===2;staff($('sf-staff'),{W:400,notes:[{...n,cls:done?(SF.right?'okc':'badc'):''}]});
-  board($('sf-board'),{tgt:done?n:null,dots:done});$('sf-cap').innerHTML=done?capText(n):'Answer both parts to see where this note is played.';
+  board($('sf-board'),{tgt:done?n:null,dots:done&&!bigLevel()});$('sf-cap').innerHTML=done?capText(n):'Answer both parts to see where this note is played.';
   $('sf-tip').textContent=posTip()}
 function sfStr(s){if(SF.stage!==0)return;const n=SF.n;SF.rs=okStr(n,s);SF.k=SF.rs?s:n.p.k;SF.stage=1;mark('sf-str','s',s,v=>SF.rs?v===s:v===n.p.k);clearBtns('sf-fin');
   fbSet($('sf-fb'),'info',SF.rs?`<b>Right string: ${SN(s)}.</b> Now, which fret?`:`<b>It's on the ${SN(SF.k)}.</b> Now, which fret on that string?`);
@@ -624,7 +628,7 @@ function mkLine(len){const N=LV.N,L=[];let k=Math.floor(Math.random()*N.length);
 function rlNew(){const w=$('rl-staff').clientWidth||document.documentElement.clientWidth;RL.len=w&&w<480?4:8;RL.line=mkLine(RL.len);RL.k=0;RL.res=[];RL.busy=false;clearBtns('rl-str');fbSet($('rl-fb'));rlDraw()}
 function rlDraw(){const done=RL.k>=RL.len,sv=$('rl-staff'),w=RL.len<8?400:520;
   staff(sv,{W:w,notes:RL.line.map((n,k)=>({...n,cls:RL.res[k]==null?'':RL.res[k]?'okc':'badc'})),cur:done?null:RL.k,bars:RL.len>4?[3]:[],end:true,time:true});
-  const last=RL.res.length?RL.line[RL.res.length-1]:null;board($('rl-board'),{tgt:last,dots:!!last});
+  const last=RL.res.length?RL.line[RL.res.length-1]:null;board($('rl-board'),{tgt:last,dots:!!last&&!bigLevel()});
   $('rl-cap').innerHTML=last?capText(last):'Answer the first note to see it on the fretboard.'}
 function rlAns(s){if(RL.busy||RL.k>=RL.len)return;const n=RL.line[RL.k],r=okStr(n,s);RL.busy=true;RL.res.push(r);mark('rl-str','s',s,v=>okStr(n,v));score('rl',r,n);play(n.m,1);rlDraw();
   setTimeout(()=>{RL.k++;RL.busy=false;clearBtns('rl-str',RL.k>=RL.len);rlDraw();
