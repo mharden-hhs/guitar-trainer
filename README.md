@@ -7,7 +7,10 @@ Note-reading practice for beginning guitarists: read a note on the treble staff,
 - **Which String?**: name the string for one note at a time.
 - **String & Fret**: name the string, then the fret.
 - **Read a Line**: a short line in 4/4, read note by note.
-- **Chords**: the eight open chords (C, A, G, E, D, Am, Em, Dm) with fingers, note names or chord tones, the chord on the staff, sound, and a Name the Chord quiz.
+- **Chords**: three sets, each with diagrams (fingers, note names or chord tones), the chord on the staff, sound, and a Name the Chord quiz:
+  - *Open chords*: C, A, G, E, D, Am, Em, Dm.
+  - *Open 7th chords*: A7, B7, C7, D7, E7, G7, each with the chord it resolves to.
+  - *Jazz voicings*: 16 movable voicings (root on the 5th or 6th string) in any key, from Brian Rabuse's *Basic Chord Voicings for Guitar*.
 - **CAGED**: a five-step walkthrough of the CAGED system on an interactive 15-fret fretboard in any key, plus a Name the Shape quiz.
 
 **Levels**: open strings; high E and B; adding G; low E, A and D; all six strings; sharps; flats; 5th position; 7th position; anywhere on frets 0–7 (any correct spot counts).
