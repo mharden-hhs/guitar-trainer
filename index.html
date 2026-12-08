@@ -148,6 +148,8 @@ details summary{font-weight:700;cursor:pointer;margin-top:16px}
 .staff .tabn{font:700 13px var(--lato);fill:var(--ink)}
 .staff .tbg{fill:var(--panel)}
 .ref small{font-weight:400}
+/* long note lists wrap between notes; each note stays with its fret */
+.ref td:nth-child(2){white-space:normal}.ref .np{white-space:nowrap}
 .ks-titlerow{display:flex;align-items:center}
 .ks-logo{color:#24435c;--fa-primary-color:#24435c;--fa-secondary-color:#24435c;--fa-secondary-opacity:.4;flex:none}
 .fa-on .ks-logo{margin-right:.3em}
@@ -390,7 +392,7 @@ details summary{font-weight:700;cursor:pointer;margin-top:16px}
 
 </main>
 <footer class="border-top py-3 small text-body-secondary"><div class="container-xl d-flex flex-wrap gap-3 align-items-center justify-content-between">
-  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. Guitar music is written an octave higher than it sounds; the sound here plays the real pitch. In TAB, the top line is the 1st (high E) string. Open-position levels use the lowest fret, so B is the open B string. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 1.0.0 · Last updated December 8, 2026</span></div>
+  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. Guitar music is written an octave higher than it sounds; the sound here plays the real pitch. In TAB, the top line is the 1st (high E) string. Open-position levels use the lowest fret, so B is the open B string. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 1.0.1 · Last updated December 8, 2026</span></div>
   <div class="d-flex align-items-center gap-2"><span id="reset-done" class="text-body-secondary" aria-live="polite"></span><button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#reset-modal"><i class="fa-duotone fa-light fa-rotate-left fa-fw ico" aria-hidden="true"></i>Reset all scores</button></div>
 </div></footer>
 
@@ -549,7 +551,7 @@ const otherSpots=n=>{const o=spotsOf(n.m,0,12).filter(p=>!n.sp.some(q=>q.k===p.k
 
 /* string cheat sheet rows for the current level */
 function refRows(){return STR.map((s,k)=>{const ns=LV.N.filter(n=>n.sp.some(p=>p.k===k));if(!ns.length)return '';
-  return `<tr><td>${SN(k)}</td><td>${ns.map(n=>`${n.name}&nbsp;<small class="text-body-secondary">(${n.sp.find(p=>p.k===k).f})</small>`).join(' ')}</td></tr>`}).reverse().join('')}
+  return `<tr><td>${SN(k)}</td><td>${ns.map(n=>`<span class="np">${n.name}&nbsp;<small class="text-body-secondary">(${n.sp.find(p=>p.k===k).f})</small></span>`).join(' ')}</td></tr>`}).reverse().join('')}
 const posTip=()=>LV.lo>0?`In ${ord(LV.lo)} position, your 1st finger covers fret ${LV.lo}, 2nd fret ${LV.lo+1}, 3rd fret ${LV.lo+2} and 4th fret ${LV.lo+3}: one finger per fret.`:LV.hi===0?'Open strings: the answer is always fret 0.':LV.hi>4?'Most notes here can be played in more than one spot. Any correct spot counts.':'In open position, fret 1 is your 1st finger, fret 2 your 2nd, fret 3 your 3rd'+(LV.hi>3?' and fret 4 your 4th.':'.');
 
 /* scores and notes to practice */
