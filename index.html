@@ -193,6 +193,8 @@ details summary{font-weight:700;cursor:pointer;margin-top:16px}
 .cbox .cfr{font:700 12px var(--lato);fill:var(--soft)}
 .cbox .cdl.sm{font-size:9.5px}
 .pick.chq .btn{font-size:18px}
+.chpick.keys{grid-template-columns:repeat(12,minmax(0,1fr))}.chpick.keys .btn{font-size:15px;padding:4px 0}
+@media(max-width:900px){.chpick.keys{grid-template-columns:repeat(6,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -322,7 +324,7 @@ details summary{font-weight:700;cursor:pointer;margin-top:16px}
 
 
 <section id="v-chords" class="view">
-  <div class="btn-group seg subtabs mb-3" role="group" aria-label="Chord sets" id="ch-sub"><button type="button" class="btn btn-outline-primary" data-sub="open">Open chords</button><button type="button" class="btn btn-outline-primary" data-sub="sev">Open 7th chords</button><button type="button" class="btn btn-outline-primary" data-sub="jazz">Jazz voicings</button><button type="button" class="btn btn-outline-primary" data-sub="caged">CAGED</button></div>
+  <div class="btn-group seg subtabs mb-3" role="group" aria-label="Chord sets" id="ch-sub"><button type="button" class="btn btn-outline-primary" data-sub="open">Open chords</button><button type="button" class="btn btn-outline-primary" data-sub="sev">Open 7th chords</button><button type="button" class="btn btn-outline-primary" data-sub="jazz">Jazz voicings</button><button type="button" class="btn btn-outline-primary" data-sub="power">Power chords</button><button type="button" class="btn btn-outline-primary" data-sub="caged">CAGED</button></div>
   <div id="ch-main">
   <div class="row g-4 align-items-start">
     <div class="col-lg-7"><div class="card"><div class="card-body">
@@ -334,6 +336,10 @@ details summary{font-weight:700;cursor:pointer;margin-top:16px}
       <div class="d-flex flex-wrap gap-2 align-items-center mb-2" id="ch-jctl">
         <div class="btn-group seg" role="group" aria-label="Root string"><button type="button" class="btn btn-outline-primary" data-rs="5">Root on 5th string</button><button type="button" class="btn btn-outline-primary" data-rs="6">Root on 6th string</button></div>
         <label class="d-flex align-items-center gap-2 fw-bold" for="ch-key">Key <select class="form-select" id="ch-key"></select></label>
+      </div>
+      <div class="d-flex flex-wrap gap-2 align-items-center mb-2 d-none" id="ch-pctl">
+        <div class="btn-group seg" role="group" aria-label="Root string"><button type="button" class="btn btn-outline-primary" data-prs="6">Root on 6th string</button><button type="button" class="btn btn-outline-primary" data-prs="5">5th string</button><button type="button" class="btn btn-outline-primary" data-prs="4">4th string</button></div>
+        <div class="btn-group seg" role="group" aria-label="Notes"><button type="button" class="btn btn-outline-primary" data-poct="1">Root, 5th, octave</button><button type="button" class="btn btn-outline-primary" data-poct="0">Root and 5th</button></div>
       </div>
       <div class="chpick" id="ch-pick" role="group" aria-label="Chord"></div>
       <div class="chview">
@@ -396,7 +402,7 @@ details summary{font-weight:700;cursor:pointer;margin-top:16px}
 
 </main>
 <footer class="border-top py-3 small text-body-secondary"><div class="container-xl d-flex flex-wrap gap-3 align-items-center justify-content-between">
-  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 1.0.4 · Last updated December 8, 2026</span></div>
+  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 1.1.0 · Last updated December 27, 2026</span></div>
   <div class="d-flex align-items-center gap-2"><span id="reset-done" class="text-body-secondary" aria-live="polite"></span><button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#reset-modal"><i class="fa-duotone fa-light fa-rotate-left fa-fw ico" aria-hidden="true"></i>Reset all scores</button></div>
 </div></footer>
 
@@ -701,15 +707,22 @@ const JAZZ=[
  {n:'Maj13',q:'maj13',s:6,f:[8,-1,9,9,10,-1],fi:[1,0,2,3,4,0]},{n:'13',q:'13',s:6,f:[8,-1,8,9,10,-1],fi:[1,0,2,3,4,0]},
  {n:'min9',q:'m9',s:6,f:[8,-1,8,8,8,10],fi:['T',0,1,1,1,4]},{n:'dim7',q:'dim7',s:6,f:[8,-1,7,8,7,-1],fi:[2,0,1,3,1,0]}
 ];
+/* power chords: root and 5th, plus the octave; written in C. On the 4th string the octave sits one fret higher because the B string is tuned a 3rd above G */
+const PWR=[{s:6,f:[8,10,10,-1,-1,-1],fi:[1,3,4,0,0,0]},{s:5,f:[-1,3,5,5,-1,-1],fi:[0,1,3,4,0,0]},{s:4,f:[-1,-1,10,12,13,-1],fi:[0,0,1,3,4,0]}];
+/* a power chord on root string rs, in key, at its lowest position (open strings allowed, so E5, A5 and D5 come out open) */
+function pwAt(rs,key,oct){const v=PWR.find(p=>p.s===rs),last=v.f.reduce((a,x,i)=>x>=0?i:a,-1),base=v.f.map((x,i)=>!oct&&i===last?-1:x),n=(key%12+12)%12;
+  for(const sh of [n-12,n]){const f=base.map(x=>x<0?-1:x+sh),fr=f.filter((x,i)=>base[i]>=0);if(Math.min(...fr)>=0&&Math.max(...fr)<=15){
+    const rootFret=f[6-rs];let fi=v.fi.map((x,i)=>f[i]>=0?x:0);if(rootFret===0){let k=1;fi=f.map(x=>x>0?k++:0)}
+    const label=KEYN[key][0]+'5';return{n:label,label,r:key,q:'5',s:rs,oct,f,fi,rootFret}}}return null}
 /* chord tones by name: [semitones above the root, letters above the root] */
 const IV={R:[0,0],'3':[4,2],'♭3':[3,2],'5':[7,4],'♭5':[6,4],'7':[11,6],'♭7':[10,6],'♭♭7':[9,6],'9':[2,1],'13':[9,5]};
-const QF={maj:['R','3','5'],min:['R','♭3','5'],'7':['R','3','5','♭7'],maj7:['R','3','5','7'],m7:['R','♭3','5','♭7'],m7b5:['R','♭3','♭5','♭7'],maj9:['R','3','5','7','9'],'9':['R','3','5','♭7','9'],m9:['R','♭3','5','♭7','9'],dim7:['R','♭3','♭5','♭♭7'],maj13:['R','3','5','7','9','13'],'13':['R','3','5','♭7','9','13']};
-const QN={maj:' major',min:' minor','7':'7',maj7:'Maj7',m7:'min7',m7b5:'m7(♭5)',maj9:'Maj9','9':'9',m9:'min9',dim7:'dim7',maj13:'Maj13','13':'13'};
+const QF={maj:['R','3','5'],min:['R','♭3','5'],'7':['R','3','5','♭7'],maj7:['R','3','5','7'],m7:['R','♭3','5','♭7'],m7b5:['R','♭3','♭5','♭7'],maj9:['R','3','5','7','9'],'9':['R','3','5','♭7','9'],m9:['R','♭3','5','♭7','9'],'5':['R','5'],dim7:['R','♭3','♭5','♭♭7'],maj13:['R','3','5','7','9','13'],'13':['R','3','5','♭7','9','13']};
+const QN={maj:' major',min:' minor','7':'7',maj7:'Maj7',m7:'min7',m7b5:'m7(♭5)',maj9:'Maj9','9':'9',m9:'min9',dim7:'dim7',maj13:'Maj13','13':'13','5':'5'};
 const cq=c=>c.q||(c.m?'min':'maj');
 /* chords with a minor 3rd on C♯, D♯ and G♯ read better with sharps than as D♭, E♭ and A♭ */
 const SHK={1:['C♯',0,1],3:['D♯',1,1],8:['G♯',4,1]};
 const keyOf=(r,q)=>(q==='dim7'&&r===10&&['A♯',5,1])||(q&&QF[q]&&QF[q].includes('♭3')&&SHK[r])||KEYN[r];
-const fullName=c=>{const q=cq(c);return keyOf(c.r,c.q)[0]+(q==='maj'||q==='min'?QN[q]:(q==='7'||q==='9'||q==='13'?'':' ')+QN[q])};
+const fullName=c=>{const q=cq(c);return keyOf(c.r,c.q)[0]+(q==='maj'||q==='min'?QN[q]:(q==='7'||q==='9'||q==='13'||q==='5'?'':' ')+QN[q])};
 const accTxt=a=>a>1?'𝄪':a===1?'♯':a===-1?'♭':a<-1?'♭♭':'';
 /* spell a written pitch m as a tone of the chord whose root is pitch class r (quality q) */
 function spell(r,m,q){const semi=((m-r)%12+12)%12,tn=q?(QF[q].find(t=>IV[t][0]===semi)||'?'):(TONE[semi]||['?'])[0],off=q?(IV[tn]||[0,0])[1]:(TONE[semi]||['?',0])[1],K=keyOf(r,q),l=(K[1]+off)%7;
@@ -752,9 +765,9 @@ function jzAt(v,key){const n=(key%12+12)%12;for(const sh of [n-12,n]){const f=v.
   return{...v,r:key,f,label:keyOf(key,v.q)[0]+(/^[0-9]/.test(v.n)?'':' ')+v.n,rootFret:f[6-v.s]}}return null}
 
 /* chord scores keep their own practice list */
-S.cn=S.cn||{};S.ch=S.ch||{};S.ch.k=S.ch.k||0;S.ch.lab=S.ch.lab||'fi';S.ch.sub=S.ch.sub||'open';S.ch.s7=S.ch.s7||0;S.ch.jz=S.ch.jz||0;S.ch.key=S.ch.key||0;
+S.cn=S.cn||{};S.ch=S.ch||{};S.ch.k=S.ch.k||0;S.ch.lab=S.ch.lab||'fi';S.ch.sub=S.ch.sub||'open';S.ch.s7=S.ch.s7||0;S.ch.jz=S.ch.jz||0;S.ch.key=S.ch.key||0;S.ch.pw=S.ch.pw||{rs:6,oct:true,key:4};
 S.cg=S.cg||{step:0,key:0,lab:'tone',si:3,n:1,minor:false,focus:null};
-const CQK={open:'ch',sev:'c7',jazz:'cj'};
+const CQK={open:'ch',sev:'c7',jazz:'cj',power:'cp'};
 function cqScore(){const s=sc(CQK[S.ch.sub]);$('ch-score').innerHTML=`<span><b>${s.r}/${s.t}</b>correct</span><span><b>${s.st}</b>streak</span><span><b>${s.best}</b>best</span>`}
 function xScore(k,right,id){const s=sc(k);s.t++;if(right){s.r++;s.st++;s.best=Math.max(s.best,s.st)}else s.st=0;
   const q=S.cn[id]||(S.cn[id]={r:0,t:0});q.t++;if(right)q.r++;save();if(k==='cs')drawScore('cs');else{cqScore();cqTrouble()}}
@@ -764,35 +777,43 @@ $('ch-key').innerHTML=KEYN.map((k,i)=>`<option value="${i}">${SHK[i]?SHK[i][0]+'
 const SUBS={
  open:{t:'Open chords',intro:'The eight chords every guitarist learns first. Tap a chord to see it, hear it and read it on the staff.',list:()=>CHORDS,cur:()=>CHORDS[S.ch.k]},
  sev:{t:'Open 7th chords',intro:'Dominant 7th chords add a ♭7 to a major chord, which makes them want to move. Each one resolves to the chord shown beside it.',list:()=>SEV,cur:()=>SEV[S.ch.s7]},
+ power:{t:'Power chords',intro:'Just the root and 5th, often with the root doubled an octave up. With no 3rd they are neither major nor minor, which is why they sound so solid with distortion. One shape plays every key: slide it to the root you need.',list:()=>[],cur:()=>pwAt(S.ch.pw.rs,S.ch.pw.key,S.ch.pw.oct)},
  jazz:{t:'Jazz voicings',intro:'Movable four-note voicings. The note on the 5th or 6th string is the root and names the chord, so one shape plays every key.',list:()=>JAZZ.filter(v=>v.s===S.ch.rs),cur:()=>jzAt(JAZZ[S.ch.jz],S.ch.key)}};
 S.ch.rs=S.ch.rs||5;
 function chPickRender(){const sub=S.ch.sub;
   if(sub==='open')$('ch-pick').innerHTML=CHORDS.map((c,k)=>`<button type="button" class="btn btn-outline-primary" data-c="${k}" aria-label="${fullName(c)}">${c.n}</button>`).join('');
   if(sub==='sev')$('ch-pick').innerHTML=SEV.map((c,k)=>`<button type="button" class="btn btn-outline-primary" data-c="${k}">${c.n}</button>`).join('');
+  if(sub==='power')$('ch-pick').innerHTML=KEYN.map((k,i)=>`<button type="button" class="btn btn-outline-primary" data-c="${i}">${k[0]}5</button>`).join('');
   if(sub==='jazz')$('ch-pick').innerHTML=JAZZ.map((v,k)=>v.s===S.ch.rs?`<button type="button" class="btn btn-outline-primary" data-c="${k}">${v.n}</button>`:'').join('')}
-function chDraw(){const sub=S.ch.sub,c=SUBS[sub].cur(),ns=chordNotes(c),sel=sub==='open'?S.ch.k:sub==='sev'?S.ch.s7:S.ch.jz;
+function chDraw(){const sub=S.ch.sub,c=SUBS[sub].cur(),ns=chordNotes(c),sel=sub==='open'?S.ch.k:sub==='sev'?S.ch.s7:sub==='power'?S.ch.pw.key:S.ch.jz;
   document.querySelectorAll('[data-sub]').forEach(b=>{const on=S.ch.cagedOn?b.dataset.sub==='caged':b.dataset.sub===sub;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)});
   $('ch-main').classList.toggle('d-none',!!S.ch.cagedOn);$('ch-caged').classList.toggle('d-none',!S.ch.cagedOn);
   $('ch-pick').querySelectorAll('.btn').forEach(b=>{const on=+b.dataset.c===sel;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)});
   document.querySelectorAll('[data-lab]').forEach(b=>{const on=b.dataset.lab===S.ch.lab;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)});
   document.querySelectorAll('[data-rs]').forEach(b=>{const on=+b.dataset.rs===S.ch.rs;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)});
-  $('ch-title').textContent=SUBS[sub].t;$('ch-intro').textContent=SUBS[sub].intro;$('ch-jctl').classList.toggle('d-none',sub!=='jazz');$('ch-key').value=S.ch.key;
+  $('ch-title').textContent=SUBS[sub].t;$('ch-intro').textContent=SUBS[sub].intro;$('ch-jctl').classList.toggle('d-none',sub!=='jazz');$('ch-pctl').classList.toggle('d-none',sub!=='power');$('ch-pick').classList.toggle('keys',sub==='power');
+  document.querySelectorAll('[data-prs]').forEach(b=>{const on=+b.dataset.prs===S.ch.pw.rs;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)});
+  document.querySelectorAll('[data-poct]').forEach(b=>{const on=(b.dataset.poct==='1')===!!S.ch.pw.oct;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)});$('ch-key').value=S.ch.key;
   $('ch-res').classList.toggle('d-none',sub!=='sev');$('ch-resolve').classList.toggle('d-none',sub!=='sev');
   chordBox($('ch-box'),c,S.ch.lab);chordStaff($('ch-staff'),ns);
   if(sub==='sev')chordBox($('ch-box2'),c.to,S.ch.lab);
   $('ch-notes').innerHTML=`Low to high: <b>${ns.map(n=>n.name).join(' ')}</b>`;
   const order=t=>['R','♭3','3','♭5','5','13','♭♭7','♭7','7','9'].indexOf(t);
   const spelled=[...new Map(ns.slice().sort((a,b)=>order(a.tone)-order(b.tone)).map(n=>[n.tone,n.name])).entries()];
-  if(sub==='jazz'){$('ch-th').textContent=`${c.label}: root on the ${ord(c.s)} string, fret ${c.rootFret}`;
+  if(sub==='power'){$('ch-th').textContent=`${c.label}: root on the ${ord(c.s)} string, ${c.rootFret?'fret '+c.rootFret:'open'}`;
+    $('ch-tip').innerHTML=`Low to high: <b>${ns.map(n=>n.tone).join(' ')}</b> (${ns.map(n=>n.name).join(' ')}). ${c.rootFret?`Your 1st finger plays the root and your 3rd${c.oct?' and 4th fingers play':' finger plays'} the rest, two frets up`:`The root is the open ${['','','','','D','A','low E'][c.s]} string, and ${c.oct?'your 1st and 2nd fingers play':'your 1st finger plays'} the rest`}${c.oct&&c.s===4?'. On the 4th string the octave sits one fret higher, on the B string, because the B string is tuned a 3rd above G':''}. Mute the strings you aren't playing with the side of your fretting fingers.`;$('ch-credit').textContent=''}
+  else if(sub==='jazz'){$('ch-th').textContent=`${c.label}: root on the ${ord(c.s)} string, fret ${c.rootFret}`;
     $('ch-tip').innerHTML=`Low to high the voicing is <b>${ns.map(n=>n.tone).join(' ')}</b> (${ns.map(n=>n.name).join(' ')}). The two low strings carry the bass note and the top four carry the harmony. In a band the bass player covers roots and 5ths, so guitarists often leave them out.`;
     $('ch-credit').textContent='Voicings from Brian Rabuse, Basic Chord Voicings for Guitar.'}
   else{$('ch-th').textContent=sub==='sev'?`${c.n} → ${c.to.n}: ${spelled.map(e=>e[1]).join(' ')}`:fullName(c)+': '+spelled.map(e=>e[1]).join(' ');
     $('ch-tip').textContent=c.tip+(sub==='sev'?` Play ${c.n}, then ${c.to.n}: the ♭7 steps down and the 3rd steps up.`:'');$('ch-credit').textContent=''}}
 $('ch-sub').onclick=e=>{const b=e.target.closest('[data-sub]');if(!b)return;if(b.dataset.sub==='caged'){S.ch.cagedOn=true;save();chDraw();cgDraw();return}S.ch.cagedOn=false;S.ch.sub=b.dataset.sub;save();chPickRender();chDraw();cqNew();cqScore();cqTrouble()};
-$('ch-pick').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const k=+b.dataset.c;if(S.ch.sub==='open')S.ch.k=k;else if(S.ch.sub==='sev')S.ch.s7=k;else S.ch.jz=k;save();chDraw();strum(chordNotes(SUBS[S.ch.sub].cur()))};
+$('ch-pick').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const k=+b.dataset.c;if(S.ch.sub==='open')S.ch.k=k;else if(S.ch.sub==='sev')S.ch.s7=k;else if(S.ch.sub==='power')S.ch.pw.key=k;else S.ch.jz=k;save();chDraw();strum(chordNotes(SUBS[S.ch.sub].cur()))};
 document.querySelectorAll('[data-lab]').forEach(b=>b.onclick=()=>{S.ch.lab=b.dataset.lab;save();chDraw()});
 document.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{const rs=+b.dataset.rs;if(rs===S.ch.rs)return;const q=JAZZ[S.ch.jz].q;S.ch.rs=rs;
   const same=JAZZ.findIndex(v=>v.s===rs&&v.q===q);S.ch.jz=same>=0?same:JAZZ.findIndex(v=>v.s===rs);save();chPickRender();chDraw();strum(chordNotes(SUBS.jazz.cur()))});
+document.querySelectorAll('[data-prs]').forEach(b=>b.onclick=()=>{S.ch.pw.rs=+b.dataset.prs;save();chDraw();strum(chordNotes(SUBS.power.cur()))});
+document.querySelectorAll('[data-poct]').forEach(b=>b.onclick=()=>{S.ch.pw.oct=b.dataset.poct==='1';save();chDraw();strum(chordNotes(SUBS.power.cur()))});
 $('ch-key').onchange=e=>{S.ch.key=+e.target.value;save();chDraw();strum(chordNotes(SUBS.jazz.cur()))};
 $('ch-strum').onclick=()=>strum(chordNotes(SUBS[S.ch.sub].cur()));
 $('ch-arp').onclick=()=>strum(chordNotes(SUBS[S.ch.sub].cur()),.4,1.4);
@@ -800,10 +821,10 @@ $('ch-resolve').onclick=()=>{const c=SEV[S.ch.s7];strum(chordNotes(c));strum(cho
 
 /* Name the chord: the pool follows the chosen set */
 const CQ={c:null,done:false};
-const qOpts=()=>S.ch.sub==='open'?CHORDS.map(c=>({id:c.n,t:c.n,s:c.m?'minor':'major'})):S.ch.sub==='sev'?SEV.map(c=>({id:c.n,t:c.n,s:'7th'})):
+const qOpts=()=>S.ch.sub==='power'?KEYN.map((k,i)=>({id:'pw:'+i,t:k[0]+'5',s:''})):S.ch.sub==='open'?CHORDS.map(c=>({id:c.n,t:c.n,s:c.m?'minor':'major'})):S.ch.sub==='sev'?SEV.map(c=>({id:c.n,t:c.n,s:'7th'})):
   [...new Set(JAZZ.map(v=>v.q))].map(q=>({id:'jz:'+q,t:QN[q],s:''}));
-const cId=c=>S.ch.sub==='jazz'?'jz:'+c.q:c.n;
-function cqNew(){const O=qOpts(),sub=S.ch.sub,pool=sub==='open'?CHORDS:sub==='sev'?SEV:JAZZ;
+const cId=c=>S.ch.sub==='power'?'pw:'+c.r:S.ch.sub==='jazz'?'jz:'+c.q:c.n;
+function cqNew(){const O=qOpts(),sub=S.ch.sub;if(sub==='power')return pwNew(O);const pool=sub==='open'?CHORDS:sub==='sev'?SEV:JAZZ;
   const w=pool.map(c=>{const id=sub==='jazz'?'jz:'+c.q:c.n,q=S.cn[id];return(CQ.c&&CQ.c.n===c.n&&CQ.c.s===c.s&&sub!=='jazz'?0:1)+(q?3*(q.t-q.r)/(q.t+1):0)});
   let r=Math.random()*w.reduce((a,b)=>a+b,0),k=0;for(;k<w.length-1;k++){r-=w[k];if(r<=0)break}
   CQ.c=sub==='jazz'?jzAt(pool[k],Math.floor(Math.random()*12)):pool[k];CQ.done=false;
@@ -811,10 +832,15 @@ function cqNew(){const O=qOpts(),sub=S.ch.sub,pool=sub==='open'?CHORDS:sub==='se
   $('cq-pick').innerHTML=O.map(o=>`<button type="button" class="btn btn-outline-secondary" data-q="${o.id}">${o.t}${o.s?`<small>${o.s}</small>`:''}</button>`).join('');
   $('cq-hint').textContent=sub==='jazz'?'Name the chord type. The root on the 5th or 6th string tells you the letter.':'';
   fbSet($('cq-fb'));chordBox($('cq-box'),CQ.c,'fi',true)}
+/* power-chord quiz: a random root string, key and size; missed chords come up more often */
+function pwNew(O){const w=KEYN.map((k,i)=>{const q=S.cn['pw:'+i];return(CQ.c&&CQ.c.r===i?0:1)+(q?3*(q.t-q.r)/(q.t+1):0)});let r=Math.random()*w.reduce((a,b)=>a+b,0),key=0;for(;key<11;key++){r-=w[key];if(r<=0)break}
+  CQ.c=pwAt([6,5,4][Math.floor(Math.random()*3)],key,Math.random()<.65);CQ.done=false;$('cq-pick').style.setProperty('--n',6);
+  $('cq-pick').innerHTML=O.map(o=>`<button type="button" class="btn btn-outline-secondary" data-q="${o.id}">${o.t}</button>`).join('');
+  $('cq-hint').textContent='Name the power chord. Its lowest note is the root.';fbSet($('cq-fb'));chordBox($('cq-box'),CQ.c,'fi',true)}
 function cqAns(id){if(CQ.done)return;const c=CQ.c,want=cId(c),r=id===want;CQ.done=true;
   $('cq-pick').querySelectorAll('.btn').forEach(b=>{b.disabled=true;if(b.dataset.q===want)b.classList.add('ok');else if(b.dataset.q===id)b.classList.add('bad')});
   xScore(CQK[S.ch.sub],r,want);strum(chordNotes(c));chordBox($('cq-box'),c,S.ch.sub==='jazz'?'tone':'note');
-  const nm=S.ch.sub==='jazz'?`${c.label}, root on the ${ord(c.s)} string, fret ${c.rootFret}`:S.ch.sub==='sev'?`${c.n}, which resolves to ${c.to.n}`:fullName(c);
+  const nm=S.ch.sub==='power'?`${c.label}, root on the ${ord(c.s)} string, ${c.rootFret?'fret '+c.rootFret:'open'}`:S.ch.sub==='jazz'?`${c.label}, root on the ${ord(c.s)} string, fret ${c.rootFret}`:S.ch.sub==='sev'?`${c.n}, which resolves to ${c.to.n}`:fullName(c);
   fbSet($('cq-fb'),r?'good':'miss',r?`<b>Yes!</b> That's ${nm}.`:`<b>Not quite.</b> That's <b>${nm}</b>.${c.tip?' '+c.tip:''}`);
   if(r){const cur=c;setTimeout(()=>{if(CQ.c===cur&&view==='chords'&&!S.ch.cagedOn)cqNew()},1800)}}
 function cqTrouble(){const O=qOpts(),L=O.filter(o=>S.cn[o.id]&&S.cn[o.id].t>S.cn[o.id].r);
