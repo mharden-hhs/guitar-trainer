@@ -193,6 +193,11 @@ details summary{font-weight:700;cursor:pointer;margin-top:16px}
 .cbox .cfr{font:700 12px var(--lato);fill:var(--soft)}
 .cbox .cdl.sm{font-size:9.5px}
 .pick.chq .btn{font-size:18px}
+.cbox .cbar{fill:var(--wine);opacity:.9}
+.pick .bq-span{grid-column:1/-1;margin:6px 0 -2px}
+.bq-keys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:0}
+.bq-keys .btn{font-size:17px;min-height:44px}
+.pick .btn.active{--bs-btn-active-bg:var(--wine);--bs-btn-active-color:#fff;--bs-btn-active-border-color:var(--wine)}
 .chpick.keys{grid-template-columns:repeat(12,minmax(0,1fr))}.chpick.keys .btn{font-size:15px;padding:4px 0}
 @media(max-width:900px){.chpick.keys{grid-template-columns:repeat(6,minmax(0,1fr))}}
 </style>
@@ -324,7 +329,7 @@ details summary{font-weight:700;cursor:pointer;margin-top:16px}
 
 
 <section id="v-chords" class="view">
-  <div class="btn-group seg subtabs mb-3" role="group" aria-label="Chord sets" id="ch-sub"><button type="button" class="btn btn-outline-primary" data-sub="open">Open chords</button><button type="button" class="btn btn-outline-primary" data-sub="sev">Open 7th chords</button><button type="button" class="btn btn-outline-primary" data-sub="jazz">Jazz voicings</button><button type="button" class="btn btn-outline-primary" data-sub="power">Power chords</button><button type="button" class="btn btn-outline-primary" data-sub="caged">CAGED</button></div>
+  <div class="btn-group seg subtabs mb-3" role="group" aria-label="Chord sets" id="ch-sub"><button type="button" class="btn btn-outline-primary" data-sub="open">Open chords</button><button type="button" class="btn btn-outline-primary" data-sub="sev">Open 7th chords</button><button type="button" class="btn btn-outline-primary" data-sub="jazz">Jazz voicings</button><button type="button" class="btn btn-outline-primary" data-sub="power">Power chords</button><button type="button" class="btn btn-outline-primary" data-sub="barre">Barre chords</button><button type="button" class="btn btn-outline-primary" data-sub="caged">CAGED</button></div>
   <div id="ch-main">
   <div class="row g-4 align-items-start">
     <div class="col-lg-7"><div class="card"><div class="card-body">
@@ -340,6 +345,10 @@ details summary{font-weight:700;cursor:pointer;margin-top:16px}
       <div class="d-flex flex-wrap gap-2 align-items-center mb-2 d-none" id="ch-pctl">
         <div class="btn-group seg" role="group" aria-label="Root string"><button type="button" class="btn btn-outline-primary" data-prs="6">Root on 6th string</button><button type="button" class="btn btn-outline-primary" data-prs="5">5th string</button><button type="button" class="btn btn-outline-primary" data-prs="4">4th string</button></div>
         <div class="btn-group seg" role="group" aria-label="Notes"><button type="button" class="btn btn-outline-primary" data-poct="1">Root, 5th, octave</button><button type="button" class="btn btn-outline-primary" data-poct="0">Root and 5th</button></div>
+      </div>
+      <div class="d-flex flex-wrap gap-2 align-items-center mb-2 d-none" id="ch-bctl">
+        <div class="btn-group seg" role="group" aria-label="Shape"><button type="button" class="btn btn-outline-primary" data-bsh="6">E shape (root on 6th string)</button><button type="button" class="btn btn-outline-primary" data-bsh="5">A shape (root on 5th string)</button></div>
+        <label class="d-flex align-items-center gap-2 fw-bold" for="ch-bkey">Root <select class="form-select" id="ch-bkey"></select></label>
       </div>
       <div class="chpick" id="ch-pick" role="group" aria-label="Chord"></div>
       <div class="chview">
@@ -402,7 +411,7 @@ details summary{font-weight:700;cursor:pointer;margin-top:16px}
 
 </main>
 <footer class="border-top py-3 small text-body-secondary"><div class="container-xl d-flex flex-wrap gap-3 align-items-center justify-content-between">
-  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 1.1.0 · Last updated December 27, 2026</span></div>
+  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 1.2.0 · Last updated December 27, 2026</span></div>
   <div class="d-flex align-items-center gap-2"><span id="reset-done" class="text-body-secondary" aria-live="polite"></span><button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#reset-modal"><i class="fa-duotone fa-light fa-rotate-left fa-fw ico" aria-hidden="true"></i>Reset all scores</button></div>
 </div></footer>
 
@@ -707,6 +716,17 @@ const JAZZ=[
  {n:'Maj13',q:'maj13',s:6,f:[8,-1,9,9,10,-1],fi:[1,0,2,3,4,0]},{n:'13',q:'13',s:6,f:[8,-1,8,9,10,-1],fi:[1,0,2,3,4,0]},
  {n:'min9',q:'m9',s:6,f:[8,-1,8,8,8,10],fi:['T',0,1,1,1,4]},{n:'dim7',q:'dim7',s:6,f:[8,-1,7,8,7,-1],fi:[2,0,1,3,1,0]}
 ];
+/* barre chords: the E shape (root on the 6th string) and A shape (root on the 5th string), written in C; the 1st finger barres the root fret */
+const BQ=[{q:'maj',t:'Major',suf:''},{q:'min',t:'Minor',suf:'m'},{q:'7',t:'7',suf:'7'},{q:'m7',t:'min7',suf:'m7'}];
+const BARRE={6:{maj:{f:[8,10,10,9,8,8],fi:[1,3,4,2,1,1]},min:{f:[8,10,10,8,8,8],fi:[1,3,4,1,1,1]},'7':{f:[8,10,8,9,8,8],fi:[1,3,1,2,1,1]},m7:{f:[8,10,8,8,8,8],fi:[1,3,1,1,1,1]}},
+ 5:{maj:{f:[-1,3,5,5,5,3],fi:[0,1,2,3,4,1]},min:{f:[-1,3,5,5,4,3],fi:[0,1,3,4,2,1]},'7':{f:[-1,3,5,3,5,3],fi:[0,1,3,1,4,1]},m7:{f:[-1,3,5,3,4,3],fi:[0,1,3,1,2,1]}}};
+const BTIP={6:{maj:'The other three fingers make an E major chord just above the barre.',min:'An E minor shape above the barre: the barre itself plays the G string.',
+  '7':'Lift the 4th finger off the D string from the major shape: the barre plays the ♭7 there.',m7:'Only the 3rd finger stays down; the barre plays everything else.'},
+ 5:{maj:'Fingers 2, 3 and 4 squeeze into one fret, two above the barre. Some players use the 3rd finger flat across all three instead.',min:'An A minor shape above the barre. Skip the low E.',
+  '7':'Lift the G-string finger from the major shape: the barre plays the ♭7 there.',m7:'An A minor 7 shape above the barre. Skip the low E.'}};
+/* a barre chord moved to a root: the lowest position on frets 1 to 15 */
+function brAt(sh,q,key){const v=BARRE[sh][q],n=(key%12+12)%12;for(const s of [n-12,n]){const f=v.f.map(x=>x<0?-1:x+s),fr=f.filter((x,i)=>v.f[i]>=0);if(Math.min(...fr)>=1&&Math.max(...fr)<=15){
+  const b=BQ.find(x=>x.q===q),label=keyOf(key,q)[0]+b.suf;return{n:label,label,r:key,q,s:sh,f,fi:v.fi,rootFret:f[6-sh]}}}return null}
 /* power chords: root and 5th, plus the octave; written in C. On the 4th string the octave sits one fret higher because the B string is tuned a 3rd above G */
 const PWR=[{s:6,f:[8,10,10,-1,-1,-1],fi:[1,3,4,0,0,0]},{s:5,f:[-1,3,5,5,-1,-1],fi:[0,1,3,4,0,0]},{s:4,f:[-1,-1,10,12,13,-1],fi:[0,0,1,3,4,0]}];
 /* a power chord on root string rs, in key, at its lowest position (open strings allowed, so E5, A5 and D5 come out open) */
@@ -731,13 +751,16 @@ const chordNotes=c=>c.f.map((fr,k)=>fr<0?null:spell(c.r,STR[k].m+fr,c.q)).filter
 const strum=(ns,gap=.035,dur=2.2,at=0)=>ns.forEach((n,j)=>play(n.m,dur,at+j*gap));
 
 /* chord box: strings run top to bottom, low E on the left; a movable shape shows its starting fret */
-const CBX=s=>32+s*21,CBY=(f,st)=>44+(f-st+.5)*26;
+const CBX=s=>40+s*20,CBY=(f,st)=>44+(f-st+.5)*26;
 function chordBox(svg,c,lab,noName){let h='';const fr=c.f.filter(x=>x>0),mx=fr.length?Math.max(...fr):1,st=mx<=4?1:Math.min(...fr),rows=Math.max(4,mx-st+1);
   svg.setAttribute('viewBox',`0 0 160 ${70+rows*26+(lab!=='fi'?24:6)}`);
-  if(!noName)h+=`<text class="cbn" x="84" y="16" text-anchor="middle">${c.label||c.n}</text>`;
+  if(!noName)h+=`<text class="cbn" x="90" y="16" text-anchor="middle">${c.label||c.n}</text>`;
   for(let s=0;s<6;s++)h+=`<line class="cs" x1="${CBX(s)}" x2="${CBX(s)}" y1="44" y2="${44+rows*26}" stroke-width="${1+(5-s)*.3}"/>`;
   for(let r=0;r<=rows;r++)h+=`<line class="${r||st>1?'cf':'cnut'}" x1="${CBX(0)-1}" x2="${CBX(5)+1}" y1="${44+r*26}" y2="${44+r*26}"/>`;
-  if(st>1)h+=`<text class="cfr" x="${CBX(0)-9}" y="${CBY(st,st)+4.5}" text-anchor="end">${st}fr</text>`;
+  /* a barre: the 1st finger on two or more strings at the same fret, drawn as one bar under the dots */
+  const b1=c.f.map((f,s)=>c.fi&&c.fi[s]===1&&f>0?s:-1).filter(s=>s>=0),bf=b1.length>1&&b1.every(s=>c.f[s]===c.f[b1[0]])?c.f[b1[0]]:0;
+  if(bf)h+=`<rect class="cbar" x="${CBX(b1[0])-10}" y="${CBY(bf,st)-9.6}" width="${CBX(b1.at(-1))-CBX(b1[0])+20}" height="19.2" rx="9.6"/>`;
+  if(st>1)h+=`<text class="cfr" x="${CBX(0)-14}" y="${CBY(st,st)+4.5}" text-anchor="end">${st}fr</text>`;
   c.f.forEach((f,s)=>{const x=CBX(s);if(f<0){h+=`<text class="cx" x="${x}" y="36" text-anchor="middle">×</text>`;return}
     const n=spell(c.r,STR[s].m+f,c.q),rt=n.tone==='R'?' rt':'',t=lab==='fi'?c.fi[s]:lab==='note'?n.name:n.tone;
     if(f===0)h+=`<circle class="co${rt}" cx="${x}" cy="32" r="6"/>`;
@@ -765,9 +788,9 @@ function jzAt(v,key){const n=(key%12+12)%12;for(const sh of [n-12,n]){const f=v.
   return{...v,r:key,f,label:keyOf(key,v.q)[0]+(/^[0-9]/.test(v.n)?'':' ')+v.n,rootFret:f[6-v.s]}}return null}
 
 /* chord scores keep their own practice list */
-S.cn=S.cn||{};S.ch=S.ch||{};S.ch.k=S.ch.k||0;S.ch.lab=S.ch.lab||'fi';S.ch.sub=S.ch.sub||'open';S.ch.s7=S.ch.s7||0;S.ch.jz=S.ch.jz||0;S.ch.key=S.ch.key||0;S.ch.pw=S.ch.pw||{rs:6,oct:true,key:4};
+S.cn=S.cn||{};S.ch=S.ch||{};S.ch.k=S.ch.k||0;S.ch.lab=S.ch.lab||'fi';S.ch.sub=S.ch.sub||'open';S.ch.s7=S.ch.s7||0;S.ch.jz=S.ch.jz||0;S.ch.key=S.ch.key||0;S.ch.pw=S.ch.pw||{rs:6,oct:true,key:4};S.ch.br=S.ch.br||{sh:6,q:'maj',key:5};
 S.cg=S.cg||{step:0,key:0,lab:'tone',si:3,n:1,minor:false,focus:null};
-const CQK={open:'ch',sev:'c7',jazz:'cj',power:'cp'};
+const CQK={open:'ch',sev:'c7',jazz:'cj',power:'cp',barre:'cb'};
 function cqScore(){const s=sc(CQK[S.ch.sub]);$('ch-score').innerHTML=`<span><b>${s.r}/${s.t}</b>correct</span><span><b>${s.st}</b>streak</span><span><b>${s.best}</b>best</span>`}
 function xScore(k,right,id){const s=sc(k);s.t++;if(right){s.r++;s.st++;s.best=Math.max(s.best,s.st)}else s.st=0;
   const q=S.cn[id]||(S.cn[id]={r:0,t:0});q.t++;if(right)q.r++;save();if(k==='cs')drawScore('cs');else{cqScore();cqTrouble()}}
@@ -778,20 +801,23 @@ const SUBS={
  open:{t:'Open chords',intro:'The eight chords every guitarist learns first. Tap a chord to see it, hear it and read it on the staff.',list:()=>CHORDS,cur:()=>CHORDS[S.ch.k]},
  sev:{t:'Open 7th chords',intro:'Dominant 7th chords add a ♭7 to a major chord, which makes them want to move. Each one resolves to the chord shown beside it.',list:()=>SEV,cur:()=>SEV[S.ch.s7]},
  power:{t:'Power chords',intro:'Just the root and 5th, often with the root doubled an octave up. With no 3rd they are neither major nor minor, which is why they sound so solid with distortion. One shape plays every key: slide it to the root you need.',list:()=>[],cur:()=>pwAt(S.ch.pw.rs,S.ch.pw.key,S.ch.pw.oct)},
+ barre:{t:'Barre chords',intro:'Your 1st finger lies flat across the strings at one fret, acting as a moved-up nut, and the other fingers make an open E or A shape above it. Move it to any fret to play any chord.',list:()=>[],cur:()=>brAt(S.ch.br.sh,S.ch.br.q,S.ch.br.key)},
  jazz:{t:'Jazz voicings',intro:'Movable four-note voicings. The note on the 5th or 6th string is the root and names the chord, so one shape plays every key.',list:()=>JAZZ.filter(v=>v.s===S.ch.rs),cur:()=>jzAt(JAZZ[S.ch.jz],S.ch.key)}};
 S.ch.rs=S.ch.rs||5;
 function chPickRender(){const sub=S.ch.sub;
   if(sub==='open')$('ch-pick').innerHTML=CHORDS.map((c,k)=>`<button type="button" class="btn btn-outline-primary" data-c="${k}" aria-label="${fullName(c)}">${c.n}</button>`).join('');
   if(sub==='sev')$('ch-pick').innerHTML=SEV.map((c,k)=>`<button type="button" class="btn btn-outline-primary" data-c="${k}">${c.n}</button>`).join('');
+  if(sub==='barre')$('ch-pick').innerHTML=BQ.map((b,i)=>`<button type="button" class="btn btn-outline-primary" data-c="${i}">${b.t}</button>`).join('');
   if(sub==='power')$('ch-pick').innerHTML=KEYN.map((k,i)=>`<button type="button" class="btn btn-outline-primary" data-c="${i}">${k[0]}5</button>`).join('');
   if(sub==='jazz')$('ch-pick').innerHTML=JAZZ.map((v,k)=>v.s===S.ch.rs?`<button type="button" class="btn btn-outline-primary" data-c="${k}">${v.n}</button>`:'').join('')}
-function chDraw(){const sub=S.ch.sub,c=SUBS[sub].cur(),ns=chordNotes(c),sel=sub==='open'?S.ch.k:sub==='sev'?S.ch.s7:sub==='power'?S.ch.pw.key:S.ch.jz;
+function chDraw(){const sub=S.ch.sub,c=SUBS[sub].cur(),ns=chordNotes(c),sel=sub==='open'?S.ch.k:sub==='sev'?S.ch.s7:sub==='power'?S.ch.pw.key:sub==='barre'?BQ.findIndex(b=>b.q===S.ch.br.q):S.ch.jz;
   document.querySelectorAll('[data-sub]').forEach(b=>{const on=S.ch.cagedOn?b.dataset.sub==='caged':b.dataset.sub===sub;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)});
   $('ch-main').classList.toggle('d-none',!!S.ch.cagedOn);$('ch-caged').classList.toggle('d-none',!S.ch.cagedOn);
   $('ch-pick').querySelectorAll('.btn').forEach(b=>{const on=+b.dataset.c===sel;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)});
   document.querySelectorAll('[data-lab]').forEach(b=>{const on=b.dataset.lab===S.ch.lab;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)});
   document.querySelectorAll('[data-rs]').forEach(b=>{const on=+b.dataset.rs===S.ch.rs;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)});
-  $('ch-title').textContent=SUBS[sub].t;$('ch-intro').textContent=SUBS[sub].intro;$('ch-jctl').classList.toggle('d-none',sub!=='jazz');$('ch-pctl').classList.toggle('d-none',sub!=='power');$('ch-pick').classList.toggle('keys',sub==='power');
+  $('ch-title').textContent=SUBS[sub].t;$('ch-intro').textContent=SUBS[sub].intro;$('ch-jctl').classList.toggle('d-none',sub!=='jazz');$('ch-pctl').classList.toggle('d-none',sub!=='power');$('ch-bctl').classList.toggle('d-none',sub!=='barre');$('ch-bkey').value=S.ch.br.key;
+  document.querySelectorAll('[data-bsh]').forEach(b=>{const on=+b.dataset.bsh===S.ch.br.sh;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)});$('ch-pick').classList.toggle('keys',sub==='power');
   document.querySelectorAll('[data-prs]').forEach(b=>{const on=+b.dataset.prs===S.ch.pw.rs;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)});
   document.querySelectorAll('[data-poct]').forEach(b=>{const on=(b.dataset.poct==='1')===!!S.ch.pw.oct;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)});$('ch-key').value=S.ch.key;
   $('ch-res').classList.toggle('d-none',sub!=='sev');$('ch-resolve').classList.toggle('d-none',sub!=='sev');
@@ -800,7 +826,9 @@ function chDraw(){const sub=S.ch.sub,c=SUBS[sub].cur(),ns=chordNotes(c),sel=sub=
   $('ch-notes').innerHTML=`Low to high: <b>${ns.map(n=>n.name).join(' ')}</b>`;
   const order=t=>['R','♭3','3','♭5','5','13','♭♭7','♭7','7','9'].indexOf(t);
   const spelled=[...new Map(ns.slice().sort((a,b)=>order(a.tone)-order(b.tone)).map(n=>[n.tone,n.name])).entries()];
-  if(sub==='power'){$('ch-th').textContent=`${c.label}: root on the ${ord(c.s)} string, ${c.rootFret?'fret '+c.rootFret:'open'}`;
+  if(sub==='barre'){$('ch-th').textContent=`${c.label}: ${c.s===6?'E':'A'} shape, barre at fret ${c.rootFret}`;
+    $('ch-tip').innerHTML=`Low to high: <b>${ns.map(n=>n.tone).join(' ')}</b> (${ns.map(n=>n.name).join(' ')}). ${BTIP[c.s][c.q]} The root is on the ${ord(c.s)} string, so the fret it's on names the chord. Press the barre with the bony side of your finger, close to the fret wire.`;$('ch-credit').textContent=''}
+  else if(sub==='power'){$('ch-th').textContent=`${c.label}: root on the ${ord(c.s)} string, ${c.rootFret?'fret '+c.rootFret:'open'}`;
     $('ch-tip').innerHTML=`Low to high: <b>${ns.map(n=>n.tone).join(' ')}</b> (${ns.map(n=>n.name).join(' ')}). ${c.rootFret?`Your 1st finger plays the root and your 3rd${c.oct?' and 4th fingers play':' finger plays'} the rest, two frets up`:`The root is the open ${['','','','','D','A','low E'][c.s]} string, and ${c.oct?'your 1st and 2nd fingers play':'your 1st finger plays'} the rest`}${c.oct&&c.s===4?'. On the 4th string the octave sits one fret higher, on the B string, because the B string is tuned a 3rd above G':''}. Mute the strings you aren't playing with the side of your fretting fingers.`;$('ch-credit').textContent=''}
   else if(sub==='jazz'){$('ch-th').textContent=`${c.label}: root on the ${ord(c.s)} string, fret ${c.rootFret}`;
     $('ch-tip').innerHTML=`Low to high the voicing is <b>${ns.map(n=>n.tone).join(' ')}</b> (${ns.map(n=>n.name).join(' ')}). The two low strings carry the bass note and the top four carry the harmony. In a band the bass player covers roots and 5ths, so guitarists often leave them out.`;
@@ -808,10 +836,13 @@ function chDraw(){const sub=S.ch.sub,c=SUBS[sub].cur(),ns=chordNotes(c),sel=sub=
   else{$('ch-th').textContent=sub==='sev'?`${c.n} → ${c.to.n}: ${spelled.map(e=>e[1]).join(' ')}`:fullName(c)+': '+spelled.map(e=>e[1]).join(' ');
     $('ch-tip').textContent=c.tip+(sub==='sev'?` Play ${c.n}, then ${c.to.n}: the ♭7 steps down and the 3rd steps up.`:'');$('ch-credit').textContent=''}}
 $('ch-sub').onclick=e=>{const b=e.target.closest('[data-sub]');if(!b)return;if(b.dataset.sub==='caged'){S.ch.cagedOn=true;save();chDraw();cgDraw();return}S.ch.cagedOn=false;S.ch.sub=b.dataset.sub;save();chPickRender();chDraw();cqNew();cqScore();cqTrouble()};
-$('ch-pick').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const k=+b.dataset.c;if(S.ch.sub==='open')S.ch.k=k;else if(S.ch.sub==='sev')S.ch.s7=k;else if(S.ch.sub==='power')S.ch.pw.key=k;else S.ch.jz=k;save();chDraw();strum(chordNotes(SUBS[S.ch.sub].cur()))};
+$('ch-pick').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const k=+b.dataset.c;if(S.ch.sub==='open')S.ch.k=k;else if(S.ch.sub==='sev')S.ch.s7=k;else if(S.ch.sub==='power')S.ch.pw.key=k;else if(S.ch.sub==='barre')S.ch.br.q=BQ[k].q;else S.ch.jz=k;save();chDraw();strum(chordNotes(SUBS[S.ch.sub].cur()))};
 document.querySelectorAll('[data-lab]').forEach(b=>b.onclick=()=>{S.ch.lab=b.dataset.lab;save();chDraw()});
 document.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{const rs=+b.dataset.rs;if(rs===S.ch.rs)return;const q=JAZZ[S.ch.jz].q;S.ch.rs=rs;
   const same=JAZZ.findIndex(v=>v.s===rs&&v.q===q);S.ch.jz=same>=0?same:JAZZ.findIndex(v=>v.s===rs);save();chPickRender();chDraw();strum(chordNotes(SUBS.jazz.cur()))});
+$('ch-bkey').innerHTML=KEYN.map((k,i)=>`<option value="${i}">${SHK[i]?k[0]+' / '+SHK[i][0]:k[0]}</option>`).join('');
+document.querySelectorAll('[data-bsh]').forEach(b=>b.onclick=()=>{S.ch.br.sh=+b.dataset.bsh;save();chDraw();strum(chordNotes(SUBS.barre.cur()))});
+$('ch-bkey').onchange=e=>{S.ch.br.key=+e.target.value;save();chDraw();strum(chordNotes(SUBS.barre.cur()))};
 document.querySelectorAll('[data-prs]').forEach(b=>b.onclick=()=>{S.ch.pw.rs=+b.dataset.prs;save();chDraw();strum(chordNotes(SUBS.power.cur()))});
 document.querySelectorAll('[data-poct]').forEach(b=>b.onclick=()=>{S.ch.pw.oct=b.dataset.poct==='1';save();chDraw();strum(chordNotes(SUBS.power.cur()))});
 $('ch-key').onchange=e=>{S.ch.key=+e.target.value;save();chDraw();strum(chordNotes(SUBS.jazz.cur()))};
@@ -824,7 +855,7 @@ const CQ={c:null,done:false};
 const qOpts=()=>S.ch.sub==='power'?KEYN.map((k,i)=>({id:'pw:'+i,t:k[0]+'5',s:''})):S.ch.sub==='open'?CHORDS.map(c=>({id:c.n,t:c.n,s:c.m?'minor':'major'})):S.ch.sub==='sev'?SEV.map(c=>({id:c.n,t:c.n,s:'7th'})):
   [...new Set(JAZZ.map(v=>v.q))].map(q=>({id:'jz:'+q,t:QN[q],s:''}));
 const cId=c=>S.ch.sub==='power'?'pw:'+c.r:S.ch.sub==='jazz'?'jz:'+c.q:c.n;
-function cqNew(){const O=qOpts(),sub=S.ch.sub;if(sub==='power')return pwNew(O);const pool=sub==='open'?CHORDS:sub==='sev'?SEV:JAZZ;
+function cqNew(){const O=qOpts(),sub=S.ch.sub;if(sub==='power')return pwNew(O);if(sub==='barre')return brNew();const pool=sub==='open'?CHORDS:sub==='sev'?SEV:JAZZ;
   const w=pool.map(c=>{const id=sub==='jazz'?'jz:'+c.q:c.n,q=S.cn[id];return(CQ.c&&CQ.c.n===c.n&&CQ.c.s===c.s&&sub!=='jazz'?0:1)+(q?3*(q.t-q.r)/(q.t+1):0)});
   let r=Math.random()*w.reduce((a,b)=>a+b,0),k=0;for(;k<w.length-1;k++){r-=w[k];if(r<=0)break}
   CQ.c=sub==='jazz'?jzAt(pool[k],Math.floor(Math.random()*12)):pool[k];CQ.done=false;
@@ -837,15 +868,31 @@ function pwNew(O){const w=KEYN.map((k,i)=>{const q=S.cn['pw:'+i];return(CQ.c&&CQ
   CQ.c=pwAt([6,5,4][Math.floor(Math.random()*3)],key,Math.random()<.65);CQ.done=false;$('cq-pick').style.setProperty('--n',6);
   $('cq-pick').innerHTML=O.map(o=>`<button type="button" class="btn btn-outline-secondary" data-q="${o.id}">${o.t}</button>`).join('');
   $('cq-hint').textContent='Name the power chord. Its lowest note is the root.';fbSet($('cq-fb'));chordBox($('cq-box'),CQ.c,'fi',true)}
+/* barre-chord quiz: name the quality from the shape, then the root from its fret */
+const BRQ={q:null,k:null};
+function brNew(){const w=BQ.flatMap(b=>KEYN.map((k,i)=>{const q=S.cn['br:'+b.q+':'+i];return 1+(q?3*(q.t-q.r)/(q.t+1):0)}));let r=Math.random()*w.reduce((a,b)=>a+b,0),x=0;for(;x<w.length-1;x++){r-=w[x];if(r<=0)break}
+  let c,g=0;do{c=brAt([6,5][Math.floor(Math.random()*2)],BQ[Math.floor(x/12)].q,x%12);g++}while(g<10&&CQ.c&&c.label===CQ.c.label&&c.s===CQ.c.s);
+  CQ.c=c;CQ.done=false;BRQ.q=BRQ.k=null;$('cq-pick').style.setProperty('--n',4);
+  $('cq-pick').innerHTML=`<p class="pick-label bq-span">1. Which kind?</p>${BQ.map(b=>`<button type="button" class="btn btn-outline-secondary" data-bq="${b.q}">${b.t}</button>`).join('')}<p class="pick-label bq-span">2. Which root?</p><div class="bq-span bq-keys">${KEYN.map((k,i)=>`<button type="button" class="btn btn-outline-secondary" data-bk="${i}">${k[0]}</button>`).join('')}</div>`;
+  $('cq-hint').textContent='Name the barre chord: the shape tells you major, minor or 7th, and the root on the 6th or 5th string names it.';fbSet($('cq-fb'));chordBox($('cq-box'),c,'fi',true)}
+function brPick(kind,val){if(CQ.done)return;const sel=kind==='q'?'[data-bq]':'[data-bk]';$('cq-pick').querySelectorAll(sel).forEach(b=>b.classList.toggle('active',b.dataset[kind==='q'?'bq':'bk']===String(val)));
+  if(kind==='q')BRQ.q=val;else BRQ.k=+val;if(BRQ.q==null||BRQ.k==null)return;
+  const c=CQ.c,rq=BRQ.q===c.q,rk=BRQ.k===c.r,r=rq&&rk;CQ.done=true;
+  $('cq-pick').querySelectorAll('[data-bq]').forEach(b=>{b.disabled=true;b.classList.remove('active');if(b.dataset.bq===c.q)b.classList.add('ok');else if(b.dataset.bq===BRQ.q)b.classList.add('bad')});
+  $('cq-pick').querySelectorAll('[data-bk]').forEach(b=>{b.disabled=true;b.classList.remove('active');if(+b.dataset.bk===c.r)b.classList.add('ok');else if(+b.dataset.bk===BRQ.k)b.classList.add('bad')});
+  xScore('cb',r,'br:'+c.q+':'+c.r);strum(chordNotes(c));chordBox($('cq-box'),c,'tone');
+  const nm=`${c.label}, the ${c.s===6?'E':'A'} shape with the barre at fret ${c.rootFret}`;
+  fbSet($('cq-fb'),r?'good':'miss',r?`<b>Yes!</b> That's ${nm}.`:`<b>${rq?'Right kind, wrong root.':rk?'Right root, wrong kind.':'Not quite.'}</b> That's <b>${nm}</b>.`);
+  if(r){const cur=c;setTimeout(()=>{if(CQ.c===cur&&view==='chords'&&!S.ch.cagedOn)cqNew()},1800)}}
 function cqAns(id){if(CQ.done)return;const c=CQ.c,want=cId(c),r=id===want;CQ.done=true;
   $('cq-pick').querySelectorAll('.btn').forEach(b=>{b.disabled=true;if(b.dataset.q===want)b.classList.add('ok');else if(b.dataset.q===id)b.classList.add('bad')});
   xScore(CQK[S.ch.sub],r,want);strum(chordNotes(c));chordBox($('cq-box'),c,S.ch.sub==='jazz'?'tone':'note');
   const nm=S.ch.sub==='power'?`${c.label}, root on the ${ord(c.s)} string, ${c.rootFret?'fret '+c.rootFret:'open'}`:S.ch.sub==='jazz'?`${c.label}, root on the ${ord(c.s)} string, fret ${c.rootFret}`:S.ch.sub==='sev'?`${c.n}, which resolves to ${c.to.n}`:fullName(c);
   fbSet($('cq-fb'),r?'good':'miss',r?`<b>Yes!</b> That's ${nm}.`:`<b>Not quite.</b> That's <b>${nm}</b>.${c.tip?' '+c.tip:''}`);
   if(r){const cur=c;setTimeout(()=>{if(CQ.c===cur&&view==='chords'&&!S.ch.cagedOn)cqNew()},1800)}}
-function cqTrouble(){const O=qOpts(),L=O.filter(o=>S.cn[o.id]&&S.cn[o.id].t>S.cn[o.id].r);
+function cqTrouble(){const O=S.ch.sub==='barre'?BQ.flatMap(b=>KEYN.map((k,i)=>({id:'br:'+b.q+':'+i,t:keyOf(i,b.q)[0]+b.suf}))):qOpts(),L=O.filter(o=>S.cn[o.id]&&S.cn[o.id].t>S.cn[o.id].r);
   $('cq-tr').innerHTML=L.length?L.map(o=>`<span>${o.t}<small>${S.cn[o.id].r}/${S.cn[o.id].t}</small></span>`).join(''):'<span class="empty">Nothing yet. Missed chords show up here and come up more often.</span>'}
-$('cq-pick').onclick=e=>{const b=e.target.closest('[data-q]');if(b)cqAns(b.dataset.q)};
+$('cq-pick').onclick=e=>{const q=e.target.closest('[data-bq]'),k=e.target.closest('[data-bk]'),b=e.target.closest('[data-q]');if(q)brPick('q',q.dataset.bq);else if(k)brPick('k',k.dataset.bk);else if(b)cqAns(b.dataset.q)};
 $('cq-next').onclick=cqNew;$('cq-hear').onclick=()=>strum(chordNotes(CQ.c));
 chPickRender();
 
